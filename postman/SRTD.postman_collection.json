@@ -1,0 +1,2090 @@
+{
+  "info": {
+    "_postman_id": "341417ca-5c12-5bdc-8971-52f63e0f9568",
+    "name": "SRTD - Scam-Report Triage Desk API",
+    "description": "CS-301L project API tests: 16 planned test cases (T01-T16) plus setup and extra checks. Run in order with the Collection Runner or Newman against a seeded database.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "0. Setup",
+      "description": "",
+      "item": [
+        {
+          "name": "API health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('API is up (200)', () => pm.response.to.have.status(200));",
+                  "pm.test('Database is up', () => pm.expect(pm.response.json().database).to.eql('up'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Auth",
+      "description": "",
+      "item": [
+        {
+          "name": "T01 Register reporter with valid data",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Postman Reporter\",\n  \"email\": \"postman+{{$timestamp}}@srtd.test\",\n  \"password\": \"Postman123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T01: 201 Created', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test('Returns a token and a REPORTER user', () => {",
+                  "  pm.expect(b.accessToken).to.be.a('string');",
+                  "  pm.expect(b.user.role).to.eql('REPORTER');",
+                  "});",
+                  "pm.test('Password hash is never returned', () => pm.expect(JSON.stringify(b)).to.not.include('passwordHash'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T02 Register with invalid email and short password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"X\",\n  \"email\": \"not-an-email\",\n  \"password\": \"short\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T02: 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "const msg = pm.response.json().message;",
+                  "pm.test('Field messages are returned as an array', () => {",
+                  "  pm.expect(msg).to.be.an('array');",
+                  "  pm.expect(msg.join(' ')).to.include('email');",
+                  "  pm.expect(msg.join(' ')).to.include('password');",
+                  "});",
+                  "pm.test('Error body has the standard shape', () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T03 Login as reporter",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{reporterEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T03: 200 OK', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('Token stored in reporterToken', () => {",
+                  "  pm.expect(b.accessToken).to.be.a('string');",
+                  "  pm.environment.set('reporterToken', b.accessToken);",
+                  "  pm.environment.set('reporterId', b.user.id);",
+                  "});",
+                  "pm.test('Role is REPORTER', () => pm.expect(b.user.role).to.eql('REPORTER'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T03b Login as officer (setup)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{officerEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('Token stored in officerToken; role is OFFICER', () => {",
+                  "  pm.expect(b.user.role).to.eql('OFFICER');",
+                  "  pm.environment.set('officerToken', b.accessToken);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T04 Login with wrong password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{reporterEmail}}\",\n  \"password\": \"WrongPass999\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T04: 401 Unauthorized', () => pm.response.to.have.status(401));",
+                  "pm.test('Generic message (no user enumeration)', () => pm.expect(pm.response.json().message).to.eql('Invalid email or password'));",
+                  "pm.test('Error body has the standard shape', () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Reports",
+      "description": "",
+      "item": [
+        {
+          "name": "Get scam types (setup)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reporterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/scam-types",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "scam-types"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const types = pm.response.json();",
+                  "const vc = types.find(t => t.name === 'Voice-clone call') || types[0];",
+                  "pm.environment.set('scamTypeId', vc.id);",
+                  "pm.test('Reporter sees active types only, without report counts', () => pm.expect(types[0]).to.not.have.property('reportCount'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T05a Create report reusing a seeded phone number",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reporterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman: voice clone call asking for money\",\n  \"scamTypeId\": \"{{scamTypeId}}\",\n  \"description\": \"A caller using my brother's voice asked me to send money urgently to a bank account.\",\n  \"incidentDate\": \"{{today}}\",\n  \"contactMethod\": \"CALL\",\n  \"amountLost\": 5000,\n  \"indicators\": [\n    {\n      \"type\": \"PHONE\",\n      \"value\": \"0333 555 0404\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('today', new Date().toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T05 create: 201 Created', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.environment.set('t5ReportId', b.id);",
+                  "pm.test('Reference number generated (SRD-YYYY-NNNNNN)', () => pm.expect(b.referenceNo).to.match(/^SRD-\\d{4}-\\d{6}$/));",
+                  "pm.test('Phone was normalised and masked', () => pm.expect(b.indicators[0].maskedValue).to.match(/^03/));",
+                  "pm.test('Reporter response hides officer-only match fields', () => {",
+                  "  pm.expect(b).to.not.have.property('flagged');",
+                  "  pm.expect(b).to.not.have.property('officerNotes');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T05b Officer sees the report flagged (matchScore >= 50)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{officerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports/{{t5ReportId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "{{t5ReportId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('T05: flagged true, matchScore 50 or more', () => {",
+                  "  pm.expect(b.flagged).to.eql(true);",
+                  "  pm.expect(b.matchScore).to.be.at.least(50);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T05c Reporter reads own report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reporterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports/{{t5ReportId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "{{t5ReportId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T05 read: 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Status is SUBMITTED and editable', () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.status).to.eql('SUBMITTED');",
+                  "  pm.expect(b.canEdit).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T05d Reporter edits the title",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reporterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports/{{t5ReportId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "{{t5ReportId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman: voice clone call (edited)\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T05 edit: 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Title updated', () => pm.expect(pm.response.json().title).to.eql('Postman: voice clone call (edited)'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T05e Reporter tries to set status (mass assignment) -> 400",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reporterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports/{{t5ReportId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "{{t5ReportId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CLOSED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unknown/forbidden field rejected with 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Message names the property', () => pm.expect(pm.response.json().message.join(' ')).to.include('status should not exist'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T05f Reporter withdraws the report",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reporterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports/{{t5ReportId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "{{t5ReportId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T05 withdraw: 204 No Content', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T06 Create report with future date and negative amount",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reporterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Invalid report\",\n  \"scamTypeId\": \"{{scamTypeId}}\",\n  \"description\": \"This report has invalid fields on purpose.\",\n  \"incidentDate\": \"2999-01-01\",\n  \"contactMethod\": \"CALL\",\n  \"amountLost\": -10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T06: 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "const msg = pm.response.json().message.join(' ');",
+                  "pm.test('Explains both problems', () => {",
+                  "  pm.expect(msg).to.include('incidentDate');",
+                  "  pm.expect(msg).to.include('amountLost');",
+                  "});",
+                  "pm.test('Error body has the standard shape', () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Security",
+      "description": "",
+      "item": [
+        {
+          "name": "T07 GET /reports with no token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T07: 401 Unauthorized', () => pm.response.to.have.status(401));",
+                  "pm.test('Error body has the standard shape', () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T08a GET /reports with a tampered token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tamperedToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const atob = require('atob');",
+                  "const btoa = require('btoa');",
+                  "const t = pm.environment.get('reporterToken') || 'a.b.c';",
+                  "const parts = t.split('.');",
+                  "const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));",
+                  "payload.role = 'OFFICER'; // try to promote ourselves without re-signing",
+                  "const forged = btoa(JSON.stringify(payload)).replace(/=+$/, '').replace(/\\+/g, '-').replace(/\\//g, '_');",
+                  "pm.variables.set('tamperedToken', [parts[0], forged, parts[2]].join('.'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T08: 401 for a tampered token', () => pm.response.to.have.status(401));",
+                  "pm.test('Message says the token is invalid', () => pm.expect(pm.response.json().message).to.match(/invalid/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T08b GET /reports with an expired token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{expiredToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Builds an HS256 JWT that expired an hour ago, signed with ciJwtSecret (the throwaway CI secret).",
+                  "const CryptoJS = require('crypto-js');",
+                  "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/, '').replace(/\\+/g, '-').replace(/\\//g, '_');",
+                  "const enc = (obj) => b64url(CryptoJS.enc.Utf8.parse(JSON.stringify(obj)));",
+                  "const now = Math.floor(Date.now() / 1000);",
+                  "const header = enc({ alg: 'HS256', typ: 'JWT' });",
+                  "const body = enc({ sub: pm.environment.get('reporterId'), role: 'REPORTER', tv: 0, iat: now - 7200, exp: now - 3600 });",
+                  "const sig = b64url(CryptoJS.HmacSHA256(header + '.' + body, pm.environment.get('ciJwtSecret') || 'unknown'));",
+                  "pm.variables.set('expiredToken', header + '.' + body + '.' + sig);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T08: 401 for an expired token', () => pm.response.to.have.status(401));",
+                  "pm.test('Message mentions expiry (or an invalid signature if ciJwtSecret differs)', () => pm.expect(pm.response.json().message).to.match(/expired|invalid/i));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Find another reporter's report (setup)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{officerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports?limit=50&sort=referenceNo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50"
+                },
+                {
+                  "key": "sort",
+                  "value": "referenceNo"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const me = pm.environment.get('reporterId');",
+                  "const other = pm.response.json().data.find(r => r.reporter && r.reporter.id !== me);",
+                  "pm.test('Found a report owned by someone else', () => pm.expect(other).to.be.an('object'));",
+                  "pm.environment.set('otherReportId', other.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T09 Reporter requests another reporter's report",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reporterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports/{{otherReportId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "{{otherReportId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T09: 403 Forbidden', () => pm.response.to.have.status(403));",
+                  "pm.test('Error body has the standard shape', () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T10 Reporter requests GET /audit-logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reporterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/audit-logs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "audit-logs"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T10: 403 Forbidden', () => pm.response.to.have.status(403));",
+                  "pm.test('Error body has the standard shape', () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T11a Officer reads audit count (before)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{officerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/audit-logs?limit=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "audit-logs"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('auditCountBefore', pm.response.json().meta.total);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T11b Officer reads case count (before)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{officerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases?limit=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.environment.set('caseCountBefore', pm.response.json().meta.total);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T11c Reporter POSTs /cases",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reporterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"A reporter should not create this case\",\n  \"severity\": \"LOW\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T11: 403 Forbidden', () => pm.response.to.have.status(403));",
+                  "pm.test('Error body has the standard shape', () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T11d Audit count unchanged (after)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{officerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/audit-logs?limit=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "audit-logs"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('T11: no audit entry was written for the rejected request', () =>",
+                  "  pm.expect(pm.response.json().meta.total).to.eql(Number(pm.environment.get('auditCountBefore'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T11e Case count unchanged (after)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{officerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases?limit=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T11: no case was created', () =>",
+                  "  pm.expect(pm.response.json().meta.total).to.eql(Number(pm.environment.get('caseCountBefore'))));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Cases and workflow",
+      "description": "",
+      "item": [
+        {
+          "name": "Reporter submits the workflow report (setup)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reporterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman workflow: cloned voice asked for a transfer\",\n  \"scamTypeId\": \"{{scamTypeId}}\",\n  \"description\": \"A cloned voice of my uncle asked for a hospital payment to a bank account.\",\n  \"incidentDate\": \"{{today}}\",\n  \"contactMethod\": \"CALL\",\n  \"amountLost\": 20000,\n  \"indicators\": [\n    {\n      \"type\": \"PHONE\",\n      \"value\": \"+92 333 5550404\"\n    },\n    {\n      \"type\": \"BANK_ACCOUNT\",\n      \"value\": \"PK00 SYNT 0000 0000 0000 0404\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.environment.set('today', new Date().toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('workflowReportId', pm.response.json().id);",
+                  "pm.environment.set('workflowRef', pm.response.json().referenceNo);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T12 Officer GET /reports/:id/matches",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{officerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports/{{workflowReportId}}/matches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "{{workflowReportId}}",
+                "matches"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T12: 200 OK', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('Lists overlapping reports with shared indicators', () => {",
+                  "  pm.expect(b.matches.length).to.be.at.least(1);",
+                  "  pm.expect(b.matches[0].sharedIndicators.length).to.be.at.least(1);",
+                  "  pm.expect(b.liveScore).to.be.at.least(50);",
+                  "  pm.expect(b.level).to.eql('HIGH');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T12b Reporter cannot see matches",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reporterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports/{{workflowReportId}}/matches",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "{{workflowReportId}}",
+                "matches"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T13a Officer creates a case",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{officerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman CRUD case (will be deleted)\",\n  \"severity\": \"MEDIUM\",\n  \"summary\": \"Created by the Postman collection.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T13 create: 201 Created', () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.environment.set('crudCaseId', b.id);",
+                  "pm.test('Case number generated and status OPEN', () => {",
+                  "  pm.expect(b.caseNumber).to.match(/^CASE-\\d{4}-\\d{4}$/);",
+                  "  pm.expect(b.status).to.eql('OPEN');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T13b Officer reads the case",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{officerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{crudCaseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{crudCaseId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T13 read: 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Allowed transitions are listed', () => pm.expect(pm.response.json().allowedTransitions).to.eql(['INVESTIGATING']));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T13c Officer updates status OPEN -> INVESTIGATING",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{officerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{crudCaseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{crudCaseId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"INVESTIGATING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T13 update: 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Status changed', () => pm.expect(pm.response.json().status).to.eql('INVESTIGATING'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T13d Invalid transition INVESTIGATING -> CLOSED",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{officerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{crudCaseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{crudCaseId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CLOSED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict for an invalid transition', () => pm.response.to.have.status(409));",
+                  "pm.test('Error body has the standard shape', () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T13e Officer deletes the empty case",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{officerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{crudCaseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{crudCaseId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T13 delete: 204 No Content', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T13f Deleted case is gone",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{officerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{crudCaseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{crudCaseId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T14a Officer opens the workflow case",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{officerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman workflow: voice-clone ring\",\n  \"severity\": \"HIGH\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('workflowCaseId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T14b Officer links the report to the case",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{officerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{workflowCaseId}}/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{workflowCaseId}}",
+                "reports"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reportId\": \"{{workflowReportId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T14 link: 200 OK', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('Case now has the report and its loss', () => {",
+                  "  pm.expect(b.stats.reportCount).to.eql(1);",
+                  "  pm.expect(b.reports[0].status).to.eql('LINKED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T14c Linking the same report again -> 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{officerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{workflowCaseId}}/reports",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{workflowCaseId}}",
+                "reports"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reportId\": \"{{workflowReportId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict: already linked', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T14d Officer adds ACCOUNT_FREEZE_REQUESTED",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{officerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{workflowCaseId}}/actions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{workflowCaseId}}",
+                "actions"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"ACCOUNT_FREEZE_REQUESTED\",\n  \"note\": \"Freeze requested for the receiving IBAN (simulation).\",\n  \"visibleToReporter\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T14 action: 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('actionId', pm.response.json().id);",
+                  "pm.test('Action is PENDING and public', () => {",
+                  "  pm.expect(pm.response.json().status).to.eql('PENDING');",
+                  "  pm.expect(pm.response.json().visibleToReporter).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T14e Case OPEN -> INVESTIGATING",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{officerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{workflowCaseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{workflowCaseId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"INVESTIGATING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T14f Case INVESTIGATING -> ESCALATED",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{officerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{workflowCaseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{workflowCaseId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ESCALATED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Case is ESCALATED', () => pm.expect(pm.response.json().status).to.eql('ESCALATED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T14g Officer marks the action DONE",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{officerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/actions/{{actionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "actions",
+                "{{actionId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DONE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('completedAt is set', () => pm.expect(pm.response.json().completedAt).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T14h Reporter reads the updated timeline",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reporterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/reports/{{workflowReportId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "{{workflowReportId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T14 reporter read: 200 OK', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('Report is LINKED and its case is ESCALATED', () => {",
+                  "  pm.expect(b.status).to.eql('LINKED');",
+                  "  pm.expect(b.case.status).to.eql('ESCALATED');",
+                  "});",
+                  "pm.test('Public action is visible on the timeline', () =>",
+                  "  pm.expect(b.timeline.some(e => e.kind === 'ACTION' && e.title === 'Account freeze requested')).to.eql(true));",
+                  "pm.test('Officer-only fields stay hidden', () => {",
+                  "  pm.expect(b).to.not.have.property('officerNotes');",
+                  "  pm.expect(b).to.not.have.property('matchScore');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T14i Case with actions cannot be deleted",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{officerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{workflowCaseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{workflowCaseId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Audit",
+      "description": "",
+      "item": [
+        {
+          "name": "T15 Officer GET /audit-logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{officerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/audit-logs?limit=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "audit-logs"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T15: 200 OK', () => pm.response.to.have.status(200));",
+                  "const rows = pm.response.json().data;",
+                  "pm.test('Contains the case CRUD entries from T13 (CREATE and DELETE)', () => {",
+                  "  const crud = rows.filter(r => r.entityId === pm.environment.get('crudCaseId'));",
+                  "  pm.expect(crud.map(r => r.action)).to.include.members(['CREATE', 'DELETE']);",
+                  "});",
+                  "pm.test('Contains the link from T14', () =>",
+                  "  pm.expect(rows.some(r => r.entityId === pm.environment.get('workflowReportId') && /linked/.test(r.summary))).to.eql(true));",
+                  "pm.test('Every entry has actor, action, record and timestamp', () => rows.forEach(r => {",
+                  "  pm.expect(r).to.include.keys('actor', 'action', 'entityType', 'entityId', 'createdAt');",
+                  "}));",
+                  "pm.test('No password, token or Authorization in any entry', () =>",
+                  "  pm.expect(JSON.stringify(rows)).to.not.match(/password|token|authorization/i));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Logout",
+      "description": "",
+      "item": [
+        {
+          "name": "T16a Reporter logs out",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reporterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T16 logout: 204 No Content', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T16b Reusing the old token is rejected",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{reporterToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('T16: 401 after logout', () => pm.response.to.have.status(401));",
+                  "pm.test('Token reported as revoked', () => pm.expect(pm.response.json().message).to.match(/revoked/i));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": []
+}

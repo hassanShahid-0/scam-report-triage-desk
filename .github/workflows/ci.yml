@@ -1,0 +1,80 @@
+# Copy of .github/workflows/ci.yml - setup.bat copies it into .github/workflows/ automatically.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  backend:
+    name: Backend - lint, build, migrate, unit + e2e tests, Postman (Newman)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: srtd_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      NODE_ENV: test
+      PORT: 3000
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USER: test
+      DB_PASSWORD: test
+      DB_NAME: srtd_test
+      JWT_SECRET: ci-only-secret
+      JWT_EXPIRES_IN: 60m
+      BCRYPT_ROUNDS: 10
+      CORS_ORIGIN: http://localhost:5173
+      DEFAULT_COUNTRY_CODE: '92'
+      UPLOAD_DIR: uploads
+      MAX_UPLOAD_MB: 5
+      MATCH_USE_TRGM: 'true'
+      SEED_DEMO_PASSWORD: Demo@1234
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run migration:run
+      - run: npm test
+      - run: npm run test:e2e
+      - name: Seed, start the API and run the Postman collection
+        run: |
+          npm run seed
+          node dist/main.js &
+          npx --yes wait-on http://localhost:3000/api/health --timeout 60000
+          npx --yes newman@6 run ../postman/SRTD.postman_collection.json -e ../postman/ci.postman_environment.json
+
+  frontend:
+    name: Frontend - lint and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build

@@ -1,0 +1,18 @@
+flowchart TB
+    A["HTTP request"] --> B["RequestLoggingMiddleware<br/>(method, path, status, duration only)"]
+    B --> C{"ThrottlerGuard<br/>rate limit"}
+    C -- "too many" --> X1["429"]
+    C --> D{"JwtAuthGuard<br/>@Public()? verify signature + expiry<br/>tokenVersion matches?"}
+    D -- "missing / invalid / revoked" --> X2["401"]
+    D --> E{"RolesGuard<br/>@Roles(OFFICER)?"}
+    E -- "wrong role" --> X3["403"]
+    E --> F{"ValidationPipe<br/>DTO whitelist + class-validator"}
+    F -- "invalid / unknown field" --> X4["400 with field messages"]
+    F --> G["Controller"]
+    G --> H["Service<br/>ownership + lifecycle rules<br/>dataSource.transaction()"]
+    H --> I["Repositories (TypeORM)<br/>+ AuditService.record() in the same transaction"]
+    I --> J[("PostgreSQL")]
+    H -- "rule broken" --> X5["404 / 409"]
+    G --> K["TransformInterceptor<br/>lists -> { data, meta }"]
+    K --> L["JSON response"]
+    X1 & X2 & X3 & X4 & X5 --> Y["AllExceptionsFilter<br/>{ statusCode, error, message, path, timestamp }"]

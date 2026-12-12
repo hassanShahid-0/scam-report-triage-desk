@@ -1,0 +1,17 @@
+flowchart LR
+    subgraph Client["Browser"]
+        UI["React 19 SPA (Vite)<br/>React Router, Axios, Bootstrap 5<br/>AuthContext + NotificationContext<br/>useApi, useDebounce, usePagination, useAuth"]
+    end
+    subgraph API["NestJS 11 API (TypeScript)"]
+        direction TB
+        G["Global pipeline<br/>helmet, CORS, rate limit<br/>JwtAuthGuard, RolesGuard<br/>ValidationPipe, exception filter"]
+        M["Modules<br/>Auth, Users, Reports, Indicators,<br/>Cases + Actions, Scam types,<br/>Audit, Dashboard, Health"]
+        G --> M
+    end
+    DB[("PostgreSQL 16<br/>TypeORM entities + migrations<br/>pg_trgm, sequences, audit trigger")]
+    FS[["Evidence files<br/>(UPLOAD_DIR)"]]
+    UI -- "REST /api + JWT Bearer" --> G
+    M -- "TypeORM repositories<br/>transactions" --> DB
+    M --> FS
+    CI["GitHub Actions<br/>lint, build, migrate,<br/>Jest unit + e2e, Newman"] -.-> API
+    CI -.-> Client

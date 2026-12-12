@@ -1,0 +1,102 @@
+erDiagram
+    users ||--o{ reports : "files (reporterId)"
+    users ||--o{ cases : "assigned (assignedOfficerId)"
+    users ||--o{ cases : "created (createdById)"
+    users ||--o{ actions : "performs (performedById)"
+    users ||--o{ evidence : "uploads (uploadedById)"
+    users |o--o{ audit_logs : "actor (actorId, SET NULL)"
+    scam_types ||--o{ reports : "categorises (RESTRICT)"
+    cases |o--o{ reports : "groups (caseId)"
+    cases |o--o{ reports : "suggested (suggestedCaseId)"
+    cases ||--o{ actions : "has (caseId)"
+    reports ||--o{ evidence : "has (CASCADE)"
+    reports ||--o{ report_indicators : ""
+    indicators ||--o{ report_indicators : ""
+
+    users {
+        uuid id PK
+        varchar fullName
+        varchar email UK
+        varchar passwordHash
+        enum role "REPORTER | OFFICER"
+        int tokenVersion
+        boolean isActive
+        timestamptz createdAt
+        timestamptz updatedAt
+    }
+    scam_types {
+        uuid id PK
+        varchar name UK
+        text description
+        enum riskLevel "LOW | MEDIUM | HIGH"
+        boolean isActive
+    }
+    reports {
+        uuid id PK
+        varchar referenceNo UK "SRD-2026-000123"
+        uuid reporterId FK
+        uuid scamTypeId FK
+        varchar title
+        text description
+        date incidentDate
+        enum contactMethod
+        numeric amountLost "CHECK >= 0"
+        enum status
+        boolean flagged
+        int matchScore "CHECK 0-100"
+        uuid suggestedCaseId FK
+        uuid caseId FK
+        text statusReason
+        text officerNotes
+        timestamptz deletedAt "soft delete"
+    }
+    indicators {
+        uuid id PK
+        enum type "PHONE | BANK_ACCOUNT | WALLET | URL | EMAIL | SOCIAL_HANDLE"
+        varchar normalizedValue "UK with type"
+        varchar maskedValue
+    }
+    report_indicators {
+        uuid reportId PK,FK
+        uuid indicatorId PK,FK
+    }
+    evidence {
+        uuid id PK
+        uuid reportId FK
+        uuid uploadedById FK
+        varchar originalName
+        varchar storedName
+        varchar mimeType
+        int sizeBytes
+    }
+    cases {
+        uuid id PK
+        varchar caseNumber UK "CASE-2026-0042"
+        varchar title
+        text summary
+        enum severity "LOW | MEDIUM | HIGH | CRITICAL"
+        enum status "OPEN ... CLOSED"
+        uuid assignedOfficerId FK
+        uuid createdById FK
+    }
+    actions {
+        uuid id PK
+        uuid caseId FK
+        enum type
+        enum status "PENDING | DONE"
+        text note
+        boolean visibleToReporter
+        uuid performedById FK
+        timestamptz completedAt
+    }
+    audit_logs {
+        uuid id PK
+        uuid actorId FK
+        varchar actorRole
+        enum action "CREATE | UPDATE | DELETE"
+        varchar entityType
+        uuid entityId
+        text summary
+        jsonb changes "whitelisted, redacted"
+        timestamptz createdAt
+    }

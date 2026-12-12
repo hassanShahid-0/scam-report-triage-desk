@@ -1,0 +1,63 @@
+{
+  "folders": [{ "name": "SRTD", "path": "." }],
+  "settings": {
+    "npm.enableScriptExplorer": true,
+    "files.exclude": { "**/node_modules": true, "**/dist": true },
+    "search.exclude": { "**/node_modules": true, "**/dist": true, "**/package-lock.json": true },
+    "editor.formatOnSave": false,
+    "terminal.integrated.defaultProfile.windows": "PowerShell"
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "1. Create database (asks for postgres password)",
+        "type": "shell",
+        "command": "npm run db:create",
+        "options": { "cwd": "${workspaceFolder:SRTD}" },
+        "presentation": { "reveal": "always", "focus": true, "panel": "dedicated", "clear": true },
+        "problemMatcher": []
+      },
+      {
+        "label": "2. Install, migrate and seed",
+        "type": "shell",
+        "command": "npm run setup",
+        "options": { "cwd": "${workspaceFolder:SRTD}" },
+        "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+        "problemMatcher": []
+      },
+      {
+        "label": "3. Start SRTD (API + web app)",
+        "type": "shell",
+        "command": "npm run dev",
+        "options": { "cwd": "${workspaceFolder:SRTD}" },
+        "isBackground": true,
+        "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+        "problemMatcher": []
+      },
+      {
+        "label": "2 + 3. Install, migrate, seed, then start SRTD",
+        "dependsOrder": "sequence",
+        "dependsOn": ["2. Install, migrate and seed", "3. Start SRTD (API + web app)"],
+        "problemMatcher": []
+      },
+      {
+        "label": "Reset demo data",
+        "type": "shell",
+        "command": "npm run seed:reset",
+        "options": { "cwd": "${workspaceFolder:SRTD}" },
+        "problemMatcher": []
+      },
+      {
+        "label": "Run checks (lint, unit tests, build)",
+        "type": "shell",
+        "command": "npm run check",
+        "options": { "cwd": "${workspaceFolder:SRTD}" },
+        "problemMatcher": []
+      }
+    ]
+  },
+  "extensions": {
+    "recommendations": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"]
+  }
+}

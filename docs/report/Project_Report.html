@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scam-Report Triage Desk - Project Report</title>
+<!--
+  Editable source of docs/Project_Report.pdf.
+  To regenerate the PDF: open this file in Chrome or Edge, press Ctrl+P, choose "Save as PDF",
+  paper size A4, margins "Default", and tick "Background graphics".
+-->
+<style>
+  @font-face { font-family: 'Public Sans'; src: url('fonts/public-sans-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Public Sans", "Segoe UI", Arial, sans-serif; font-size: 10.6pt; line-height: 1.45; color: #1d2733; margin: 0; }
+  h1 { font-size: 22pt; color: #1b2a41; margin: 0 0 4pt; line-height: 1.15; }
+  h2 { font-size: 13.5pt; color: #1b2a41; margin: 14pt 0 5pt; padding-bottom: 3pt; border-bottom: 1.5pt solid #e39b2d; break-after: avoid; }
+  h3 { font-size: 11pt; color: #24446b; margin: 9pt 0 3pt; break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 6pt; padding-left: 15pt; }
+  li { margin-bottom: 2pt; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 8pt; font-size: 9.3pt; break-inside: avoid; }
+  th, td { border: 0.6pt solid #c9d1da; padding: 3pt 5pt; text-align: left; vertical-align: top; }
+  th { background: #eef1f4; color: #1b2a41; }
+  code { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 8.8pt; background: #f2f4f7; padding: 0 2pt; border-radius: 2pt; }
+  figure { margin: 6pt 0 9pt; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; border: 0.6pt solid #c9d1da; }
+  figcaption { font-size: 8.6pt; color: #5b6878; margin-top: 3pt; }
+  .cover { border-left: 5pt solid #e39b2d; padding: 6pt 0 6pt 12pt; margin-bottom: 10pt; }
+  .meta { color: #5b6878; font-size: 9.5pt; }
+  .two { display: flex; gap: 10pt; align-items: flex-start; break-inside: avoid; }
+  .two > * { flex: 1; }
+  .note { font-size: 9pt; color: #5b6878; }
+  .page-break { break-before: page; }
+  .fill { background: #fff6e0; padding: 0 3pt; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>Scam-Report Triage Desk (SRTD)</h1>
+  <div class="meta">CS-301L Full Stack Web Development &middot; Semester project report &middot; December 2026</div>
+  <div class="meta">React 19 (Vite) &middot; NestJS 11 &middot; PostgreSQL 16 with TypeORM &middot; Team of 3</div>
+</div>
+
+<table>
+  <tr><th style="width:28%">Member</th><th style="width:16%">Roll number</th><th>Main contribution</th></tr>
+  <tr><td><span class="fill">Member A name</span></td><td><span class="fill">____</span></td><td>Platform and security: auth, roles, guards, audit module and screen, CI, deployment</td></tr>
+  <tr><td><span class="fill">Member B name</span></td><td><span class="fill">____</span></td><td>Reports and detection: reports, evidence, normaliser, matching, report screens, Match panel</td></tr>
+  <tr><td><span class="fill">Member C name</span></td><td><span class="fill">____</span></td><td>Cases and insights: cases, actions, scam types, dashboard, Postman collection, documentation</td></tr>
+</table>
+<p class="note">GitHub: <span class="fill">https://github.com/…</span> &nbsp; Live demo: <span class="fill">https://…</span></p>
+
+<h2>1. Problem and objectives</h2>
+<p>Online scams such as fake payment requests, AI voice-clone calls and fake job offers are increasing. Victims rarely
+know where to report. Their reports arrive as unstructured messages, and the same phone number, bank account or website is
+reported by many people without anyone connecting them. Victims also never hear what happened next.</p>
+<p>SRTD gives victims (<b>Reporters</b>) one place to file a structured report and follow its progress. It gives
+<b>Case Officers</b> (the Admin role) a triage desk that pulls identifiers out of each report, flags overlaps with earlier
+reports automatically, groups related reports into cases and records follow-up actions. Every change is written to an
+append-only audit log. Objectives: (1) one reporting and tracking channel for victims, (2) less officer effort through automatic
+duplicate detection, and (3) an accountable record of who changed what, and when. This is an academic simulation: actions
+are recorded as requests only, and all demo data is synthetic.</p>
+
+<h2>2. Features and roles</h2>
+<table>
+  <tr><th style="width:34%">Capability</th><th style="width:30%">Reporter (User)</th><th>Case Officer (Admin)</th></tr>
+  <tr><td>Account</td><td>Register, log in/out, profile, change password</td><td>Log in/out (created only by the seed script)</td></tr>
+  <tr><td>Reports</td><td>Create; view, edit and withdraw own reports while SUBMITTED</td><td>View all; triage status with reason; internal notes; delete if not linked</td></tr>
+  <tr><td>Indicators and evidence</td><td>Add phones, IBANs, wallets, URLs, emails, handles; upload PNG/JPG/PDF</td><td>Full values, match panel, upload evidence</td></tr>
+  <tr><td>Cases and actions</td><td>Sees case status and public actions on the timeline</td><td>Create, edit, link/unlink, lifecycle, record actions</td></tr>
+  <tr><td>Scam types</td><td>Choose from active types</td><td>Full CRUD (in-use types are protected)</td></tr>
+  <tr><td>Dashboard / audit</td><td>Own counts and latest updates</td><td>Analytics, hotspots, activity log</td></tr>
+</table>
+<p>The frontend has 12 routes plus a 404 page: login, register, dashboard, report list (search, filters, sort,
+pagination), new report, edit report, report details with timeline, case list, case details, scam types, activity log and
+profile. Every data screen has loading, empty and error states with retry, and tables turn into cards below 768 px.</p>
+<div class="two">
+  <figure><img src="img/dashboard.jpg" alt="Officer dashboard" style="max-height:74mm"><figcaption>Figure 1. Officer triage overview: pipeline by status, flagged reports, open cases by severity.</figcaption></figure>
+  <figure style="flex:0.3"><img src="img/mobile.jpg" alt="Mobile report list" style="max-height:74mm"><figcaption>Figure 2. 360 px: tables become cards.</figcaption></figure>
+</div>
+
+<h2>3. Architecture and technology</h2>
+<figure><img src="img/architecture.png" alt="Architecture"><figcaption>Figure 3. System architecture.</figcaption></figure>
+<p><b>Frontend.</b> React functional components and hooks in JavaScript ES6+, built with Vite, React Router 7, one Axios
+instance and Bootstrap 5 (SCSS theme). Shared state lives in <code>AuthContext</code> (user, token, login/logout, the
+session restored from <code>/auth/me</code>) and <code>NotificationContext</code> (toasts in an <code>aria-live</code>
+region). There are four custom hooks: <code>useApi</code> (loading/error/data/refetch, ignores stale responses),
+<code>useDebounce</code> (search boxes), <code>usePagination</code> (page and filters kept in the URL) and
+<code>useAuth</code>. Reusable components include DataTable, FormField (label, error, aria wiring), IndicatorInput,
+FileDropzone, MatchPanel, ActionTimeline, ConfirmModal, Pagination, badges, and Spinner/Empty/Error states. The Axios
+interceptors attach the JWT, log the user out on 401 and show a toast on 403, 409 and 5xx.</p>
+<p><b>Backend.</b> NestJS is organised into modules (Auth, Users, Reports, Indicators, Cases + Actions, Scam types, Audit,
+Dashboard, Health) with controllers, services, DTOs and TypeORM repositories injected through dependency injection.
+<code>AuditService</code>, <code>IndicatorsService</code> and <code>MatchingService</code> are injected into
+<code>ReportsService</code> and <code>CasesService</code>. Global setup: helmet, CORS limited to the frontend origin,
+<code>ValidationPipe({ whitelist, forbidNonWhitelisted, transform })</code>, <code>AllExceptionsFilter</code>,
+<code>TransformInterceptor</code> and rate limiting. The REST API exposes the 28 planned endpoints plus 5 extras (health,
+profile update, change password, evidence download, officer list); Swagger is served at <code>/api/docs</code>.</p>
+<div class="two">
+  <div>
+    <h3>Request lifecycle</h3>
+    <p>Each request passes through <code>RequestLoggingMiddleware</code> (method, path, status and duration only, never
+    headers or bodies), <code>ThrottlerGuard</code>, <code>JwtAuthGuard</code> (global, skipped for <code>@Public()</code>),
+    <code>RolesGuard</code> (<code>@Roles(Role.OFFICER)</code>), <code>ValidationPipe</code>, then the controller, service and
+    repository, and finally <code>TransformInterceptor</code>, which wraps lists in <code>{ data, meta }</code>. Every error leaves
+    through <code>AllExceptionsFilter</code> as <code>{ statusCode, error, message, path, timestamp }</code>. Database errors
+    are mapped to 409 or 400 without leaking internals.</p>
+    <h3>Technology choices</h3>
+    <p>PostgreSQL rather than MongoDB, because the data is relational (reports and indicators are many-to-many), and it needs
+    foreign keys, constraints and transactions so the audit entry commits together with the change. Next.js was not
+    used because it needs approval. The backend is TypeScript because NestJS is TypeScript-first, while the frontend stays
+    in the ES6 JavaScript taught in the course.</p>
+  </div>
+  <figure style="flex:0.7"><img src="img/lifecycle.png" alt="Request lifecycle" style="max-height:112mm"><figcaption>Figure 4. NestJS request lifecycle.</figcaption></figure>
+</div>
+
+<h2>4. Database design</h2>
+<figure><img src="img/er-diagram.png" alt="ER diagram" style="max-height:112mm"><figcaption>Figure 5. ER diagram: 8 entities and the <code>report_indicators</code> join table (UUID primary keys).</figcaption></figure>
+<ul>
+  <li><b>Relationships:</b> User 1-N Report, Case (assigned and created by), Action and AuditLog; ScamType 1-N Report; Case 1-N Report and Action; Report 1-N Evidence; Report N-N Indicator through <code>report_indicators</code> (TypeORM <code>@ManyToMany</code> with <code>@JoinTable</code>).</li>
+  <li><b>Constraints:</b> unique email, scam type name, reference number, case number and <code>(indicator type, normalizedValue)</code>. CHECK constraints keep <code>amountLost &ge; 0</code> and <code>matchScore</code> between 0 and 100. Foreign keys: scam type RESTRICT, evidence CASCADE, audit actor SET NULL. Withdrawn reports are soft-deleted with <code>deletedAt</code>.</li>
+  <li><b>Indexes</b> on every filter column (report status, reporter, scam type, created date, case; indicator value; audit date and entity). PostgreSQL sequences generate <code>SRD-2026-000123</code> and <code>CASE-2026-0042</code>.</li>
+  <li><b>Migrations, not synchronize:</b> two migrations build the schema, the <code>pg_trgm</code> extension, the sequences and a trigger that makes <code>audit_logs</code> append-only. The seed script creates 2 officers, 5 reporters, 8 scam types, 32 reports in six clusters that share identifiers, 5 cases and 8 actions.</li>
+</ul>
+
+<h2>5. Pattern detection design</h2>
+<p><b>Normalisation.</b> <code>IndicatorNormalizer</code> is a pure, unit-tested class. Phone numbers lose spaces, dashes
+and brackets, and a leading <code>+</code>/<code>00</code>/<code>0</code> becomes the country code (92), so
+<code>0300-123 4567</code> and <code>+92 300 1234567</code> both become <code>923001234567</code>. Accounts and wallets
+are upper-cased with separators removed; a wallet that is a phone number follows the phone rule. URLs drop the scheme,
+<code>www.</code>, the query string and the trailing slash. Emails are lower-cased. Handles lose <code>@</code> and platform
+URL prefixes. Indicators are created once (<code>INSERT … ON CONFLICT DO NOTHING</code>) and reused, which is what links
+reports together.</p>
+<p><b>Matching.</b> When a report is saved, the matching service finds other reports that share an indicator row,
+excluding withdrawn and rejected reports and the same reporter's own reports. It scores each candidate as follows.</p>
+<table>
+  <tr><th>Signal</th><th>Points</th><th>Signal</th><th>Points</th></tr>
+  <tr><td>Same phone, bank account or wallet</td><td>+50 each</td><td>Same scam type</td><td>+10</td></tr>
+  <tr><td>Same URL</td><td>+40 each</td><td>Incident dates within 14 days</td><td>+5</td></tr>
+  <tr><td>Same email</td><td>+30 each</td><td>Description similarity &gt; 0.4 (<code>pg_trgm</code>)</td><td>+10</td></tr>
+  <tr><td>Same social handle</td><td>+20 each</td><td>Cap / levels</td><td>100; HIGH &ge; 50, MEDIUM 20-49</td></tr>
+</table>
+<p>The highest score is stored on the report as a snapshot (<code>flagged</code>, <code>matchScore</code>, and
+<code>suggestedCaseId</code> if the best match is already in a case). <code>GET /reports/:id/matches</code> recomputes
+the score live. All weights live in one constant (<code>matching.config.ts</code>). Scores are advisory: an officer confirms
+every link. Linking locks the report row (<code>SELECT … FOR UPDATE</code>), so if two officers link the same report at
+once, the second gets 409. The dashboard lists repeated indicators (seen in 3 or more reports), weekly reports per scam type,
+and reported loss by type.</p>
+<figure><img src="img/report-officer.jpg" alt="Match panel" style="max-height:70mm"><figcaption>Figure 6. Officer view of a new report: triage form and Match panel with shared indicators highlighted.</figcaption></figure>
+
+<h2>6. Security and audit trail</h2>
+<table>
+  <tr><th style="width:27%">Requirement</th><th>Implementation</th></tr>
+  <tr><td>Hashed passwords</td><td>bcrypt with cost 10; the hash column is <code>select: false</code> and never returned.</td></tr>
+  <tr><td>Login / logout</td><td>60-minute JWT with a <code>tv</code> claim. Logout increments <code>users.tokenVersion</code>, and the guard rejects older tokens with 401.</td></tr>
+  <tr><td>Protected APIs, two roles</td><td>Global <code>JwtAuthGuard</code> (only login, register and health are public). <code>RolesGuard</code> enforces <code>@Roles(OFFICER)</code>. Ownership checks live in the services, so a new route cannot bypass them.</td></tr>
+  <tr><td>Validation</td><td>Client-side checks in every form, with server messages mapped back onto the fields. class-validator DTOs; unknown fields such as <code>role</code> or <code>status</code> are rejected with 400, which prevents mass assignment.</td></tr>
+  <tr><td>Secrets</td><td>@nestjs/config with a Joi schema: the app will not start without <code>JWT_SECRET</code> or the database settings. <code>.env</code> is git-ignored; only <code>.env.example</code> is committed; CI uses throwaway values.</td></tr>
+  <tr><td>Hardening</td><td>helmet, restricted CORS, rate limits on login, register and report creation, a generic login error, parameterised queries and sort allow-lists. Uploads are checked by MIME type, extension and magic bytes, limited to 5 MB and stored under random names.</td></tr>
+  <tr><td>Data minimisation</td><td>Phone and account numbers are masked in lists (<code>03•••••••67</code>). Explicit response mappers strip officer-only fields for reporters, and internal actions are hidden.</td></tr>
+</table>
+<p><b>Audit trail.</b> The whole triage workflow is covered: reports, evidence, cases, links, actions, scam types and profile
+changes. <code>AuditService.record()</code> runs inside the same transaction as the change, after the change succeeds,
+so a rejected or failed request never leaves a success entry. Each entry stores the actor (id and role), the action
+(CREATE/UPDATE/DELETE), the entity type and id, a readable summary, an allow-listed <code>changes</code> diff with
+secret-looking keys removed, and a timestamp. Indicator values are logged in masked form. There is no update or delete
+endpoint, and a database trigger rejects <code>UPDATE</code>/<code>DELETE</code> on <code>audit_logs</code>. Officers
+review the log at <code>/audit-log</code>, with filters for actor, record type, action, date and text.</p>
+<table>
+  <tr><th style="width:22%">Required test</th><th>Evidence</th></tr>
+  <tr><td>Authorized change</td><td>Officer creates a case: 201, and the log shows CREATE / Case / actor / time (Postman T13 + T15; e2e test).</td></tr>
+  <tr><td>Unauthorized change</td><td>Reporter sends POST /cases: 403, with case count and audit count unchanged (Postman T11; e2e test).</td></tr>
+  <tr><td>Audit review</td><td>Officer gets 200 with entries; reporter gets 403 (Postman T10, T15; e2e test). An automated scan confirms no entry contains password, token or Authorization.</td></tr>
+</table>
+<figure><img src="img/audit.jpg" alt="Activity log" style="max-height:62mm"><figcaption>Figure 7. Officer activity log with expandable field changes.</figcaption></figure>
+
+<h2>7. Testing and CI evidence</h2>
+<ul>
+  <li><b>Jest unit tests (43):</b> normaliser variants, scoring rules (a shared phone scores 50 or more; same type adds 10; no overlap scores 0), RolesGuard (OFFICER allowed, REPORTER 403), audit redaction, AuthService (bcrypt hash and verify; a stale tokenVersion is rejected), report and case lifecycles.</li>
+  <li><b>Supertest e2e (8):</b> against a real database. Covers the public health check, the 401 error shape, an unauthorized create case that leaves the case and audit tables unchanged, mass-assignment rejection, an authorized create with its audit entry, audit review by role, the secret scan, and logout revocation.</li>
+  <li><b>Postman/Newman:</b> 16 planned test cases (T01-T16) plus setup and extra checks: 46 requests and 91 assertions, all passing (Figure 8). It covers valid CRUD, invalid DTOs, a missing, tampered or expired token, a forbidden role, and the end-to-end workflow.</li>
+  <li><b>Browser test:</b> a scripted Playwright run filed a report through the form, created a case from the Match panel, recorded an action, escalated the case and confirmed the reporter's timeline, with no console errors.</li>
+</ul>
+<div class="two">
+  <figure><img src="img/newman-summary.png" alt="Newman results" style="max-height:72mm"><figcaption>Figure 8. Newman run: 46 requests, 91 assertions, 0 failures.</figcaption></figure>
+  <div>
+    <h3>GitHub Actions</h3>
+    <p><code>.github/workflows/ci.yml</code> runs on every push and pull request. The <b>backend job</b> starts a
+    PostgreSQL 16 service, then runs <code>npm ci</code>, lint, build, migrations on a clean database, unit tests and the e2e test.
+    It then seeds, starts the API and runs the Postman collection with Newman. The <b>frontend job</b> runs lint and build.
+    A green run therefore proves the schema, the permissions and the audit rule, not only that the code compiles.</p>
+    <p class="note">Add a screenshot of the green Actions run and the commit graph here before submission.</p>
+  </div>
+</div>
+
+<h2>8. Deployment, screenshots, limitations and team evidence</h2>
+<p><b>Deployment.</b> PostgreSQL on Neon, the NestJS API on Render (build, migrate and seed on release, health check
+<code>/api/health</code>) and the React build on Vercel with <code>VITE_API_URL</code> pointing at the API. The fallback is
+<code>docker compose up --build</code>: PostgreSQL, the API (which migrates and seeds automatically) and nginx serving the
+SPA with an <code>/api</code> proxy. On Windows, <code>setup.bat</code> and <code>start-dev.bat</code> install, migrate,
+seed and start everything.</p>
+<div class="two">
+  <figure><img src="img/case.jpg" alt="Case details" style="max-height:66mm"><figcaption>Figure 9. Case details: lifecycle buttons, linked reports with shared indicators, actions.</figcaption></figure>
+  <figure><img src="img/timeline.jpg" alt="Reporter timeline" style="max-height:66mm"><figcaption>Figure 10. Reporter timeline showing only public steps.</figcaption></figure>
+</div>
+<p><b>Limitations and future work.</b> Evidence is stored on local disk; free hosts lose it on redeploy, so object
+storage is the next step. Matching uses exact normalised identifiers, so look-alike spellings of a website are not
+linked. There is no email or SMS notification on status changes. The token is kept in localStorage: it is short-lived and
+React escapes all output, but an httpOnly cookie with CSRF protection would be stronger. Stretch goals include anonymous
+reporting with a tracking code, CSV export for the police, and a network graph of linked reports.</p>
+<p><b>Team evidence.</b> Work was split into vertical slices (see the table on page 1 and <code>docs/AGILE_PLAN.md</code>).
+Each member owns backend and frontend code for their slice, works on <code>feature/*</code> branches with reviewed pull
+requests, and appears in the commit history. The GitHub Projects board (Backlog, Sprint, In progress, In review, Done)
+and the sprint history are exported in <code>docs/board/</code>. <span class="fill">Add board and commit-graph screenshots
+before submission.</span></p>
+
+</body>
+</html>

@@ -1,0 +1,396 @@
+// ---------------------------------------------------------------------------
+// SRTD theme: public-service case desk. Bootstrap 5.3 with overridden tokens.
+// Palette: ink (chrome, headings), desk grey (page), signal amber (needs
+// attention), case green (resolved), brick (danger). One family: Public Sans.
+// ---------------------------------------------------------------------------
+$ink: #1b2a41;
+$ink-soft: #33465f;
+$desk: #edf0f3;
+$rule: #d3dae2;
+$amber: #e39b2d;
+$amber-deep: #8a5a10;
+$green: #2e7d6b;
+$brick: #b8432f;
+$muted: #5b6878;
+
+$primary: #24446b;
+$secondary: $muted;
+$success: $green;
+$warning: $amber;
+$danger: $brick;
+$info: #2f6e9e;
+$dark: $ink;
+$light: #f6f8fa;
+
+$body-bg: $desk;
+$body-color: #1d2733;
+$font-family-sans-serif: 'Public Sans Variable', 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+$font-size-base: 0.95rem;
+$line-height-base: 1.55;
+$headings-color: $ink;
+$headings-font-weight: 700;
+$link-color: #1f5f99;
+$border-color: $rule;
+$border-radius: 0.375rem;
+$border-radius-sm: 0.25rem;
+$border-radius-lg: 0.5rem;
+$card-border-color: $rule;
+$card-cap-bg: #f7f9fb;
+$input-bg: #ffffff;
+$input-border-color: #b9c3ce;
+$input-focus-border-color: #2f6e9e;
+$focus-ring-color: rgba($amber, 0.55);
+$focus-ring-width: 0.2rem;
+$input-btn-focus-color: rgba($amber, 0.55);
+$table-cell-padding-y: 0.6rem;
+$table-cell-padding-x: 0.75rem;
+$enable-shadows: false;
+$box-shadow-sm: 0 1px 2px rgba($ink, 0.06);
+$nav-link-font-weight: 500;
+$badge-font-weight: 600;
+$badge-border-radius: 0.25rem;
+$btn-font-weight: 600;
+
+@import 'bootstrap/scss/bootstrap';
+
+:root {
+  --srtd-ink: #{$ink};
+  --srtd-amber: #{$amber};
+  --srtd-rule: #{$rule};
+}
+
+body {
+  font-feature-settings: 'tnum' 1; // tabular figures: reference numbers and amounts line up
+  min-height: 100vh;
+}
+
+h1, .h1 { font-size: clamp(1.45rem, 1.2rem + 1vw, 1.85rem); letter-spacing: -0.01em; }
+h2, .h2 { font-size: 1.2rem; }
+h3, .h3 { font-size: 1.05rem; }
+
+// Visible keyboard focus everywhere (amber ring on any background).
+:focus-visible {
+  outline: 3px solid $amber !important;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -3rem;
+  z-index: 2000;
+  background: $amber;
+  color: $ink;
+  padding: 0.5rem 0.9rem;
+  border-radius: $border-radius;
+  font-weight: 700;
+  &:focus { top: 0.5rem; }
+}
+
+// ---------------------------------------------------------------- navbar
+.srtd-navbar {
+  background: $ink;
+  border-bottom: 3px solid $amber;
+  .navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 800;
+    color: #fff;
+    .brand-sub { font-weight: 400; color: #b9c6d6; font-size: 0.85rem; }
+  }
+  .nav-link {
+    white-space: nowrap;
+    color: #d5deea;
+    border-radius: $border-radius-sm;
+    padding: 0.45rem 0.7rem !important;
+    &:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
+    &.active { color: #fff; background: rgba(255, 255, 255, 0.12); }
+  }
+  .navbar-toggler { border-color: rgba(255, 255, 255, 0.35); }
+  .user-chip { color: #e6edf5; font-size: 0.875rem; }
+}
+
+// ---------------------------------------------------------------- page chrome
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-bottom: 1rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid $rule;
+  .page-sub { color: $muted; margin: 0.25rem 0 0; max-width: 68ch; }
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid $rule;
+  border-radius: $border-radius-lg;
+  box-shadow: $box-shadow-sm;
+  > .panel-head {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.85rem 1.1rem;
+    border-bottom: 1px solid $rule;
+    h2, h3 { margin: 0; font-size: 1rem; }
+  }
+  > .panel-body { padding: 1.1rem; }
+}
+
+.text-muted-strong { color: $muted; }
+.ref-no { font-weight: 700; color: $ink; white-space: nowrap; }
+.amount { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.footnote { color: $muted; font-size: 0.8rem; }
+
+dl.facts {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) 1fr;
+  gap: 0.45rem 1.25rem;
+  margin: 0;
+  dt { color: $muted; font-weight: 500; }
+  dd { margin: 0; }
+  @include media-breakpoint-down(sm) {
+    grid-template-columns: 1fr;
+    dt { margin-top: 0.4rem; }
+  }
+}
+
+// ---------------------------------------------------------------- evidence tags (indicators)
+// Notched like a luggage/evidence tag: the identifying data of a scam.
+.evidence-tag {
+  --tag-bg: #f3efe4;
+  --tag-edge: #c4b184;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  padding: 0.2rem 0.6rem 0.2rem 1.2rem;
+  margin: 0 0.35rem 0.35rem 0;
+  background: var(--tag-bg);
+  border: 1px solid var(--tag-edge);
+  border-left-width: 4px;
+  border-radius: 0.2rem 0.4rem 0.4rem 0.2rem;
+  font-size: 0.82rem;
+  color: $ink;
+  line-height: 1.35;
+  vertical-align: middle;
+  // punched hole of the tag
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0.4rem;
+    top: 50%;
+    width: 0.38rem;
+    height: 0.38rem;
+    margin-top: -0.19rem;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--tag-edge);
+  }
+  .tag-type { font-weight: 700; color: $ink-soft; font-size: 0.72rem; white-space: nowrap; }
+  .tag-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  &.is-shared { --tag-bg: #fdf0d8; --tag-edge: #{$amber}; }
+}
+
+// ---------------------------------------------------------------- match score meter
+.score-meter {
+  display: flex;
+  gap: 3px;
+  height: 0.7rem;
+  .seg { flex: 1; background: #e3e8ee; border-radius: 2px; }
+  .seg.on-low { background: #9fb3c8; }
+  .seg.on-medium { background: $amber; }
+  .seg.on-high { background: $brick; }
+}
+.score-figure { font-size: 2.1rem; font-weight: 800; line-height: 1; color: $ink; }
+
+// ---------------------------------------------------------------- pipeline strip (officer dashboard)
+.pipeline {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border: 1px solid $rule;
+  border-radius: $border-radius-lg;
+  overflow: hidden;
+  background: #fff;
+  a { color: inherit; text-decoration: none; }
+  .stage {
+    position: relative;
+    padding: 0.9rem 1rem 0.8rem;
+    border-right: 1px solid $rule;
+    &:last-child { border-right: 0; }
+    &:hover { background: #f7f9fb; }
+    .stage-count { font-size: 1.6rem; font-weight: 800; color: $ink; line-height: 1.1; }
+    .stage-name { font-size: 0.85rem; color: $muted; }
+    .stage-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; }
+  }
+  @include media-breakpoint-down(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    .stage { border-bottom: 1px solid $rule; }
+  }
+}
+
+// ---------------------------------------------------------------- timeline
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1.4rem;
+  border-left: 2px solid $rule;
+  li { position: relative; padding: 0 0 1.1rem 0.4rem; }
+  li:last-child { padding-bottom: 0; }
+  .dot {
+    position: absolute;
+    left: -1.98rem;
+    top: 0.2rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    background: #fff;
+    border: 2px solid $ink-soft;
+    display: grid;
+    place-items: center;
+    font-size: 0.6rem;
+    color: $ink-soft;
+  }
+  .kind-ACTION .dot { border-color: $amber; color: $amber-deep; }
+  .kind-CASE .dot { border-color: $green; color: $green; }
+  .t-title { font-weight: 600; color: $ink; }
+  .t-meta { font-size: 0.8rem; color: $muted; }
+  .t-detail { margin: 0.2rem 0 0; font-size: 0.9rem; }
+}
+
+// ---------------------------------------------------------------- responsive data table -> cards
+.data-cards {
+  .data-card {
+    background: #fff;
+    border: 1px solid $rule;
+    border-radius: $border-radius-lg;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.75rem;
+    .dc-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.2rem 0; }
+    .dc-label { color: $muted; font-size: 0.8rem; flex-shrink: 0; }
+    .dc-value { text-align: right; min-width: 0; overflow-wrap: anywhere; }
+    .text-truncate { max-width: 100% !important; white-space: normal; }
+  }
+}
+.table-wrap {
+  background: #fff;
+  border: 1px solid $rule;
+  border-radius: $border-radius-lg;
+  overflow: hidden;
+  .table { margin: 0; }
+  thead th {
+    background: #f4f6f9;
+    color: $ink-soft;
+    font-size: 0.8rem;
+    font-weight: 700;
+    border-bottom-width: 1px;
+    white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  .sort-btn {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    display: inline-flex;
+    gap: 0.25rem;
+    align-items: center;
+  }
+}
+tr.row-flagged td:first-child { box-shadow: inset 4px 0 0 $amber; }
+
+// ---------------------------------------------------------------- auth pages
+.auth-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  @include media-breakpoint-down(lg) { grid-template-columns: 1fr; }
+}
+.auth-aside {
+  background: $ink;
+  color: #d8e1ec;
+  padding: clamp(2rem, 5vw, 4.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  border-right: 4px solid $amber;
+  h1 { color: #fff; font-size: clamp(1.9rem, 1.4rem + 2vw, 2.9rem); font-weight: 800; line-height: 1.12; max-width: 16ch; }
+  .lead { color: #c3cfdd; max-width: 46ch; font-size: 1.05rem; }
+  ol { padding-left: 1.1rem; max-width: 46ch; li { margin-bottom: 0.55rem; } }
+  @include media-breakpoint-down(lg) { border-right: 0; border-bottom: 4px solid $amber; }
+}
+.auth-main {
+  display: grid;
+  place-items: center;
+  padding: 2rem 1.25rem;
+  .auth-card { width: 100%; max-width: 26rem; }
+}
+
+// ---------------------------------------------------------------- dropzone
+.dropzone {
+  border: 2px dashed #aab6c3;
+  border-radius: $border-radius-lg;
+  background: #f9fafb;
+  padding: 1.25rem;
+  text-align: center;
+  cursor: pointer;
+  &.is-dragging { border-color: $amber; background: #fdf6ea; }
+}
+
+// ---------------------------------------------------------------- toasts
+.toast-region {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1090;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: min(26rem, calc(100vw - 2rem));
+}
+.srtd-toast {
+  display: flex;
+  gap: 0.65rem;
+  align-items: flex-start;
+  background: #fff;
+  border: 1px solid $rule;
+  border-left: 5px solid $info;
+  border-radius: $border-radius;
+  padding: 0.7rem 0.8rem;
+  box-shadow: 0 6px 18px rgba($ink, 0.14);
+  &.is-success { border-left-color: $green; }
+  &.is-error { border-left-color: $brick; }
+  &.is-warning { border-left-color: $amber; }
+  .btn-close { margin-left: auto; flex-shrink: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    animation: toast-in 160ms ease-out;
+  }
+}
+@keyframes toast-in {
+  from { transform: translateY(6px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+// ---------------------------------------------------------------- modal (React-controlled)
+.modal.d-block { background: rgba($ink, 0.45); }
+
+// ---------------------------------------------------------------- misc
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: $muted;
+  .bi { font-size: 2rem; color: #9aa7b5; }
+}
+.chart-box { position: relative; height: 260px; }
+.legend-swatch { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 2px; margin-right: 0.35rem; vertical-align: -0.05rem; }
+.app-footer { color: $muted; font-size: 0.8rem; border-top: 1px solid $rule; }
+.changes-json { font-size: 0.78rem; background: #f6f8fa; border: 1px solid $rule; border-radius: $border-radius-sm; padding: 0.5rem; white-space: pre-wrap; word-break: break-word; margin: 0.4rem 0 0; }
+.min-w-0 { min-width: 0; }

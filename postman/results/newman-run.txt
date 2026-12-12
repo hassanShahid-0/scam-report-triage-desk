@@ -1,0 +1,273 @@
+newman
+
+SRTD - Scam-Report Triage Desk API
+
+❏ 0. Setup
+↳ API health check
+  GET http://localhost:3000/api/health [200 OK, 751B, 21ms]
+  ✓  API is up (200)
+  ✓  Database is up
+
+❏ 1. Auth
+↳ T01 Register reporter with valid data
+  POST http://localhost:3000/api/auth/register [201 Created, 1.22kB, 93ms]
+  ✓  T01: 201 Created
+  ✓  Returns a token and a REPORTER user
+  ✓  Password hash is never returned
+
+↳ T02 Register with invalid email and short password
+  POST http://localhost:3000/api/auth/register [400 Bad Request, 1.04kB, 4ms]
+  ✓  T02: 400 Bad Request
+  ✓  Field messages are returned as an array
+  ✓  Error body has the standard shape
+
+↳ T03 Login as reporter
+  POST http://localhost:3000/api/auth/login [200 OK, 1.2kB, 70ms]
+  ✓  T03: 200 OK
+  ✓  Token stored in reporterToken
+  ✓  Role is REPORTER
+
+↳ T03b Login as officer (setup)
+  POST http://localhost:3000/api/auth/login [200 OK, 1.2kB, 69ms]
+  ✓  200 OK
+  ✓  Token stored in officerToken; role is OFFICER
+
+↳ T04 Login with wrong password
+  POST http://localhost:3000/api/auth/login [401 Unauthorized, 890B, 68ms]
+  ✓  T04: 401 Unauthorized
+  ✓  Generic message (no user enumeration)
+  ✓  Error body has the standard shape
+
+❏ 2. Reports
+↳ Get scam types (setup)
+  GET http://localhost:3000/api/scam-types [200 OK, 2.13kB, 6ms]
+  ✓  200 OK
+  ✓  Reporter sees active types only, without report counts
+
+↳ T05a Create report reusing a seeded phone number
+  POST http://localhost:3000/api/reports [201 Created, 1.57kB, 27ms]
+  ✓  T05 create: 201 Created
+  ✓  Reference number generated (SRD-YYYY-NNNNNN)
+  ✓  Phone was normalised and masked
+  ✓  Reporter response hides officer-only match fields
+
+↳ T05b Officer sees the report flagged (matchScore >= 50)
+  GET http://localhost:3000/api/reports/c7b8b974-e7bc-4874-acb1-13b1aae00709 [200 OK, 1.92kB, 13ms]
+  ✓  200 OK
+  ✓  T05: flagged true, matchScore 50 or more
+
+↳ T05c Reporter reads own report
+  GET http://localhost:3000/api/reports/c7b8b974-e7bc-4874-acb1-13b1aae00709 [200 OK, 1.57kB, 17ms]
+  ✓  T05 read: 200 OK
+  ✓  Status is SUBMITTED and editable
+
+↳ T05d Reporter edits the title
+  PATCH http://localhost:3000/api/reports/c7b8b974-e7bc-4874-acb1-13b1aae00709 [200 OK, 1.66kB, 19ms]
+  ✓  T05 edit: 200 OK
+  ✓  Title updated
+
+↳ T05e Reporter tries to set status (mass assignment) -> 400
+  PATCH http://localhost:3000/api/reports/c7b8b974-e7bc-4874-acb1-13b1aae00709 [400 Bad Request, 933B, 4ms]
+  ✓  Unknown/forbidden field rejected with 400
+  ✓  Message names the property
+
+↳ T05f Reporter withdraws the report
+  DELETE http://localhost:3000/api/reports/c7b8b974-e7bc-4874-acb1-13b1aae00709 [204 No Content, 637B, 5ms]
+  ✓  T05 withdraw: 204 No Content
+
+↳ T06 Create report with future date and negative amount
+  POST http://localhost:3000/api/reports [400 Bad Request, 930B, 3ms]
+  ✓  T06: 400 Bad Request
+  ✓  Explains both problems
+  ✓  Error body has the standard shape
+
+❏ 3. Security
+↳ T07 GET /reports with no token
+  GET http://localhost:3000/api/reports [401 Unauthorized, 884B, 1ms]
+  ✓  T07: 401 Unauthorized
+  ✓  Error body has the standard shape
+
+↳ T08a GET /reports with a tampered token
+  1⠄ SyntaxError in prerequest-script
+  GET http://localhost:3000/api/reports [401 Unauthorized, 877B, 1ms]
+  ✓  T08: 401 for a tampered token
+  ✓  Message says the token is invalid
+
+↳ T08b GET /reports with an expired token
+  2⠄ SyntaxError in prerequest-script
+  GET http://localhost:3000/api/reports [401 Unauthorized, 877B, 1ms]
+  ✓  T08: 401 for an expired token
+  ✓  Message mentions expiry (or an invalid signature if ciJwtSecret differs)
+
+↳ Find another reporter's report (setup)
+  GET http://localhost:3000/api/reports?limit=50&sort=referenceNo [200 OK, 26.42kB, 9ms]
+  ✓  200 OK
+  ✓  Found a report owned by someone else
+
+↳ T09 Reporter requests another reporter's report
+  GET http://localhost:3000/api/reports/40fa7d6c-6dd8-42dc-ac70-2987c490c195 [403 Forbidden, 931B, 6ms]
+  ✓  T09: 403 Forbidden
+  ✓  Error body has the standard shape
+
+↳ T10 Reporter requests GET /audit-logs
+  GET http://localhost:3000/api/audit-logs [403 Forbidden, 910B, 2ms]
+  ✓  T10: 403 Forbidden
+  ✓  Error body has the standard shape
+
+↳ T11a Officer reads audit count (before)
+  GET http://localhost:3000/api/audit-logs?limit=1 [200 OK, 1.22kB, 4ms]
+  ✓  200 OK
+
+↳ T11b Officer reads case count (before)
+  GET http://localhost:3000/api/cases?limit=1 [200 OK, 1.18kB, 5ms]
+  ✓  200 OK
+
+↳ T11c Reporter POSTs /cases
+  POST http://localhost:3000/api/cases [403 Forbidden, 905B, 2ms]
+  ✓  T11: 403 Forbidden
+  ✓  Error body has the standard shape
+
+↳ T11d Audit count unchanged (after)
+  GET http://localhost:3000/api/audit-logs?limit=1 [200 OK, 1.22kB, 3ms]
+  ✓  200 OK
+  ✓  T11: no audit entry was written for the rejected request
+
+↳ T11e Case count unchanged (after)
+  GET http://localhost:3000/api/cases?limit=1 [200 OK, 1.18kB, 5ms]
+  ✓  T11: no case was created
+
+❏ 4. Cases and workflow
+↳ Reporter submits the workflow report (setup)
+  POST http://localhost:3000/api/reports [201 Created, 1.75kB, 17ms]
+  ✓  201 Created
+
+↳ T12 Officer GET /reports/:id/matches
+  GET http://localhost:3000/api/reports/45f04f0c-385e-446b-8f3c-ae661846c442/matches [200 OK, 4.07kB, 6ms]
+  ✓  T12: 200 OK
+  ✓  Lists overlapping reports with shared indicators
+
+↳ T12b Reporter cannot see matches
+  GET http://localhost:3000/api/reports/45f04f0c-385e-446b-8f3c-ae661846c442/matches [403 Forbidden, 952B, 2ms]
+  ✓  403 Forbidden
+
+↳ T13a Officer creates a case
+  POST http://localhost:3000/api/cases [201 Created, 1.41kB, 8ms]
+  ✓  T13 create: 201 Created
+  ✓  Case number generated and status OPEN
+
+↳ T13b Officer reads the case
+  GET http://localhost:3000/api/cases/16257958-b68e-4247-8878-94cbd1b5fc0a [200 OK, 1.41kB, 5ms]
+  ✓  T13 read: 200 OK
+  ✓  Allowed transitions are listed
+
+↳ T13c Officer updates status OPEN -> INVESTIGATING
+  PATCH http://localhost:3000/api/cases/16257958-b68e-4247-8878-94cbd1b5fc0a [200 OK, 1.42kB, 7ms]
+  ✓  T13 update: 200 OK
+  ✓  Status changed
+
+↳ T13d Invalid transition INVESTIGATING -> CLOSED
+  PATCH http://localhost:3000/api/cases/16257958-b68e-4247-8878-94cbd1b5fc0a [409 Conflict, 968B, 3ms]
+  ✓  409 Conflict for an invalid transition
+  ✓  Error body has the standard shape
+
+↳ T13e Officer deletes the empty case
+  DELETE http://localhost:3000/api/cases/16257958-b68e-4247-8878-94cbd1b5fc0a [204 No Content, 637B, 5ms]
+  ✓  T13 delete: 204 No Content
+
+↳ T13f Deleted case is gone
+  GET http://localhost:3000/api/cases/16257958-b68e-4247-8878-94cbd1b5fc0a [404 Not Found, 907B, 3ms]
+  ✓  404 Not Found
+
+↳ T14a Officer opens the workflow case
+  POST http://localhost:3000/api/cases [201 Created, 1.38kB, 7ms]
+  ✓  201 Created
+
+↳ T14b Officer links the report to the case
+  POST http://localhost:3000/api/cases/4630c92c-08eb-44a6-b4f5-dbdab47b408b/reports [200 OK, 2.1kB, 12ms]
+  ✓  T14 link: 200 OK
+  ✓  Case now has the report and its loss
+
+↳ T14c Linking the same report again -> 409
+  POST http://localhost:3000/api/cases/4630c92c-08eb-44a6-b4f5-dbdab47b408b/reports [409 Conflict, 936B, 3ms]
+  ✓  409 Conflict: already linked
+
+↳ T14d Officer adds ACCOUNT_FREEZE_REQUESTED
+  POST http://localhost:3000/api/cases/4630c92c-08eb-44a6-b4f5-dbdab47b408b/actions [201 Created, 1.16kB, 4ms]
+  ✓  T14 action: 201 Created
+  ✓  Action is PENDING and public
+
+↳ T14e Case OPEN -> INVESTIGATING
+  PATCH http://localhost:3000/api/cases/4630c92c-08eb-44a6-b4f5-dbdab47b408b [200 OK, 2.53kB, 12ms]
+  ✓  200 OK
+
+↳ T14f Case INVESTIGATING -> ESCALATED
+  PATCH http://localhost:3000/api/cases/4630c92c-08eb-44a6-b4f5-dbdab47b408b [200 OK, 2.53kB, 10ms]
+  ✓  200 OK
+  ✓  Case is ESCALATED
+
+↳ T14g Officer marks the action DONE
+  PATCH http://localhost:3000/api/actions/93a20a21-2ce7-42bd-a3d5-00e185066512 [200 OK, 1.18kB, 6ms]
+  ✓  200 OK
+  ✓  completedAt is set
+
+↳ T14h Reporter reads the updated timeline
+  GET http://localhost:3000/api/reports/45f04f0c-385e-446b-8f3c-ae661846c442 [200 OK, 2.5kB, 7ms]
+  ✓  T14 reporter read: 200 OK
+  ✓  Report is LINKED and its case is ESCALATED
+  ✓  Public action is visible on the timeline
+  ✓  Officer-only fields stay hidden
+
+↳ T14i Case with actions cannot be deleted
+  DELETE http://localhost:3000/api/cases/4630c92c-08eb-44a6-b4f5-dbdab47b408b [409 Conflict, 943B, 3ms]
+  ✓  409 Conflict
+
+❏ 5. Audit
+↳ T15 Officer GET /audit-logs
+  GET http://localhost:3000/api/audit-logs?limit=50 [200 OK, 38.22kB, 5ms]
+  ✓  T15: 200 OK
+  ✓  Contains the case CRUD entries from T13 (CREATE and DELETE)
+  ✓  Contains the link from T14
+  ✓  Every entry has actor, action, record and timestamp
+  ✓  No password, token or Authorization in any entry
+
+❏ 6. Logout
+↳ T16a Reporter logs out
+  POST http://localhost:3000/api/auth/logout [204 No Content, 637B, 2ms]
+  ✓  T16 logout: 204 No Content
+
+↳ T16b Reusing the old token is rejected
+  GET http://localhost:3000/api/auth/me [401 Unauthorized, 907B, 2ms]
+  ✓  T16: 401 after logout
+  ✓  Token reported as revoked
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │               46 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │               46 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                4 │                2 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │               91 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 1147ms                                    │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 89kB (approx)                            │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 12ms [min: 1ms, max: 93ms, s.d.: 20ms] │
+└───────────────────────────────────────────────────────────────┘
+
+[31m  # [39m[31m failure     [39m[31m detail                                                         [39m
+[90m    [39m[90m             [39m[90m                                                                [39m
+ 1.  SyntaxError                                                                 
+                  Identifier 'atob' has already been declared                    
+                  at prerequest-script                                           
+                  inside "3. Security / T08a GET /reports with a tampered token" 
+[90m    [39m[90m             [39m[90m                                                                [39m
+ 2.  SyntaxError                                                                 
+                  Identifier 'CryptoJS' has already been declared                
+                  at prerequest-script                                           
+                  inside "3. Security / T08b GET /reports with an expired token" 

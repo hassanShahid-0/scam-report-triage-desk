@@ -1,0 +1,5145 @@
+{
+ "collection": {
+  "info": {
+   "_postman_id": "341417ca-5c12-5bdc-8971-52f63e0f9568",
+   "name": "SRTD - Scam-Report Triage Desk API",
+   "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+   "description": {
+    "content": "CS-301L project API tests: 16 planned test cases (T01-T16) plus setup and extra checks. Run in order with the Collection Runner or Newman against a seeded database.",
+    "type": "text/plain"
+   }
+  }
+ },
+ "environment": {
+  "name": "SRTD CI"
+ },
+ "globals": {
+  "id": "2cb4e9f7-b6d4-4a0f-90c1-bde0ceccb181",
+  "values": []
+ },
+ "run": {
+  "stats": {
+   "iterations": {
+    "total": 1,
+    "pending": 0,
+    "failed": 0
+   },
+   "items": {
+    "total": 46,
+    "pending": 0,
+    "failed": 0
+   },
+   "scripts": {
+    "total": 50,
+    "pending": 0,
+    "failed": 2
+   },
+   "prerequests": {
+    "total": 46,
+    "pending": 0,
+    "failed": 0
+   },
+   "requests": {
+    "total": 46,
+    "pending": 0,
+    "failed": 0
+   },
+   "tests": {
+    "total": 46,
+    "pending": 0,
+    "failed": 0
+   },
+   "assertions": {
+    "total": 91,
+    "pending": 0,
+    "failed": 0
+   },
+   "testScripts": {
+    "total": 46,
+    "pending": 0,
+    "failed": 0
+   },
+   "prerequestScripts": {
+    "total": 4,
+    "pending": 0,
+    "failed": 2
+   }
+  },
+  "timings": {
+   "responseAverage": 12.760869565217387,
+   "responseMin": 1,
+   "responseMax": 93,
+   "responseSd": 20.23576771204962,
+   "dnsAverage": 0,
+   "dnsMin": 0,
+   "dnsMax": 0,
+   "dnsSd": 0,
+   "firstByteAverage": 0,
+   "firstByteMin": 0,
+   "firstByteMax": 0,
+   "firstByteSd": 0,
+   "started": 1797058639743,
+   "completed": 1797058640890
+  },
+  "executions": [
+   {
+    "cursor": {
+     "position": 0,
+     "iteration": 0,
+     "length": 46,
+     "cycles": 1,
+     "empty": false,
+     "eof": false,
+     "bof": true,
+     "cr": false,
+     "ref": "e728395d-4ef9-4ce0-a5e7-cd9696b998d4",
+     "httpRequestId": "4b44b338-db7a-41d4-abbd-9866666d13dc"
+    },
+    "item": {
+     "id": "45430980-9471-456e-b959-00bd4aece5fd",
+     "name": "API health check",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "health"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "3d43944c-6eba-41dd-a6d4-604fc39c00c1",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('API is up (200)', () => pm.response.to.have.status(200));",
+         "pm.test('Database is up', () => pm.expect(pm.response.json().database).to.eql('up'));"
+        ],
+        "_lastExecutionId": "458ee261-eeb0-4ab7-a9bf-64d101d953bf"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "4b094863-a558-4e56-a51a-9d1fed045e4e",
+     "status": "OK",
+     "code": 200,
+     "cookie": [],
+     "responseTime": 21,
+     "responseSize": 88
+    },
+    "id": "45430980-9471-456e-b959-00bd4aece5fd",
+    "assertions": [
+     {
+      "assertion": "API is up (200)",
+      "skipped": false
+     },
+     {
+      "assertion": "Database is up",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "1bcb1747-49d7-4467-ac3f-6d1bac3faa88",
+     "length": 46,
+     "cycles": 1,
+     "position": 1,
+     "iteration": 0,
+     "httpRequestId": "3adf8db5-f411-4130-b2bc-8bce219218a1"
+    },
+    "item": {
+     "id": "64c9c4ee-eda6-4070-80c8-465bd6337721",
+     "name": "T01 Register reporter with valid data",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "auth",
+        "register"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "method": "POST",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"fullName\": \"Postman Reporter\",\n  \"email\": \"postman+{{$timestamp}}@srtd.test\",\n  \"password\": \"Postman123\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "e4b36f3d-e8fa-4636-ac42-d1c819e87847",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T01: 201 Created', () => pm.response.to.have.status(201));",
+         "const b = pm.response.json();",
+         "pm.test('Returns a token and a REPORTER user', () => {",
+         "  pm.expect(b.accessToken).to.be.a('string');",
+         "  pm.expect(b.user.role).to.eql('REPORTER');",
+         "});",
+         "pm.test('Password hash is never returned', () => pm.expect(JSON.stringify(b)).to.not.include('passwordHash'));"
+        ],
+        "_lastExecutionId": "f3053f6a-c6ec-4b30-be66-060125fb1ad7"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "14dea9dd-b5c4-475a-ab23-3fdf3baf8762",
+     "status": "Created",
+     "code": 201,
+     "cookie": [],
+     "responseTime": 93,
+     "responseSize": 473
+    },
+    "id": "64c9c4ee-eda6-4070-80c8-465bd6337721",
+    "assertions": [
+     {
+      "assertion": "T01: 201 Created",
+      "skipped": false
+     },
+     {
+      "assertion": "Returns a token and a REPORTER user",
+      "skipped": false
+     },
+     {
+      "assertion": "Password hash is never returned",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "88396ea1-2ff3-47de-b92b-795b58f19295",
+     "length": 46,
+     "cycles": 1,
+     "position": 2,
+     "iteration": 0,
+     "httpRequestId": "cefc45f8-dd44-4155-850c-74a683e657ab"
+    },
+    "item": {
+     "id": "37b630b1-5ff6-4b2b-abc7-9d3f27a9ac6e",
+     "name": "T02 Register with invalid email and short password",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "auth",
+        "register"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "method": "POST",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"fullName\": \"X\",\n  \"email\": \"not-an-email\",\n  \"password\": \"short\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "5a697302-7051-437b-84c2-2545e1b93ed6",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T02: 400 Bad Request', () => pm.response.to.have.status(400));",
+         "const msg = pm.response.json().message;",
+         "pm.test('Field messages are returned as an array', () => {",
+         "  pm.expect(msg).to.be.an('array');",
+         "  pm.expect(msg.join(' ')).to.include('email');",
+         "  pm.expect(msg.join(' ')).to.include('password');",
+         "});",
+         "pm.test('Error body has the standard shape', () => {",
+         "  const b = pm.response.json();",
+         "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+         "});"
+        ],
+        "_lastExecutionId": "e6890468-e75d-4271-9387-a00ef2971d6a"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "11c50703-0660-4c02-96e7-223d5d1441e4",
+     "status": "Bad Request",
+     "code": 400,
+     "cookie": [],
+     "responseTime": 4,
+     "responseSize": 295
+    },
+    "id": "37b630b1-5ff6-4b2b-abc7-9d3f27a9ac6e",
+    "assertions": [
+     {
+      "assertion": "T02: 400 Bad Request",
+      "skipped": false
+     },
+     {
+      "assertion": "Field messages are returned as an array",
+      "skipped": false
+     },
+     {
+      "assertion": "Error body has the standard shape",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "30590141-d7cc-42d6-8be6-f1e20794f2db",
+     "length": 46,
+     "cycles": 1,
+     "position": 3,
+     "iteration": 0,
+     "httpRequestId": "71584a36-17b3-4178-a9b9-8e1559a3bf25"
+    },
+    "item": {
+     "id": "d01851e1-9e2c-4a6a-b63b-0fa094078b84",
+     "name": "T03 Login as reporter",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "auth",
+        "login"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "method": "POST",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"email\": \"{{reporterEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "86d187b1-aed4-483f-80b4-39b10d671d43",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T03: 200 OK', () => pm.response.to.have.status(200));",
+         "const b = pm.response.json();",
+         "pm.test('Token stored in reporterToken', () => {",
+         "  pm.expect(b.accessToken).to.be.a('string');",
+         "  pm.environment.set('reporterToken', b.accessToken);",
+         "  pm.environment.set('reporterId', b.user.id);",
+         "});",
+         "pm.test('Role is REPORTER', () => pm.expect(b.user.role).to.eql('REPORTER'));"
+        ],
+        "_lastExecutionId": "b2f9070f-674c-4919-b1b4-5a972ddcfd7a"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "2c233811-ebe4-4979-aee4-dea6b24e8d47",
+     "status": "OK",
+     "code": 200,
+     "cookie": [],
+     "responseTime": 70,
+     "responseSize": 459
+    },
+    "id": "d01851e1-9e2c-4a6a-b63b-0fa094078b84",
+    "assertions": [
+     {
+      "assertion": "T03: 200 OK",
+      "skipped": false
+     },
+     {
+      "assertion": "Token stored in reporterToken",
+      "skipped": false
+     },
+     {
+      "assertion": "Role is REPORTER",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "1621b303-26b2-4f22-be0f-1a05e7a66a37",
+     "length": 46,
+     "cycles": 1,
+     "position": 4,
+     "iteration": 0,
+     "httpRequestId": "4f57324c-5513-44aa-819b-8874c2bea935"
+    },
+    "item": {
+     "id": "77f9815e-73aa-4e79-8fe3-547604826d6b",
+     "name": "T03b Login as officer (setup)",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "auth",
+        "login"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "method": "POST",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"email\": \"{{officerEmail}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "0cc52138-5efd-4a2b-971f-be7da021c72e",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('200 OK', () => pm.response.to.have.status(200));",
+         "const b = pm.response.json();",
+         "pm.test('Token stored in officerToken; role is OFFICER', () => {",
+         "  pm.expect(b.user.role).to.eql('OFFICER');",
+         "  pm.environment.set('officerToken', b.accessToken);",
+         "});"
+        ],
+        "_lastExecutionId": "3c551aad-5864-4072-9262-8bff825aa6e1"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "bf2cb429-713c-4b9b-935b-69cff8df968c",
+     "status": "OK",
+     "code": 200,
+     "cookie": [],
+     "responseTime": 69,
+     "responseSize": 458
+    },
+    "id": "77f9815e-73aa-4e79-8fe3-547604826d6b",
+    "assertions": [
+     {
+      "assertion": "200 OK",
+      "skipped": false
+     },
+     {
+      "assertion": "Token stored in officerToken; role is OFFICER",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "9a18d5f0-fbc9-4bb2-8ba9-b7c71d652d13",
+     "length": 46,
+     "cycles": 1,
+     "position": 5,
+     "iteration": 0,
+     "httpRequestId": "6d19a500-44f6-4918-acd2-0fc977d59cf2"
+    },
+    "item": {
+     "id": "6f39c08c-8857-4ccf-bf05-4d624cf8aa7f",
+     "name": "T04 Login with wrong password",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "auth",
+        "login"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "method": "POST",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"email\": \"{{reporterEmail}}\",\n  \"password\": \"WrongPass999\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "feb21aee-c13f-468a-8a7a-d2b1838b8db8",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T04: 401 Unauthorized', () => pm.response.to.have.status(401));",
+         "pm.test('Generic message (no user enumeration)', () => pm.expect(pm.response.json().message).to.eql('Invalid email or password'));",
+         "pm.test('Error body has the standard shape', () => {",
+         "  const b = pm.response.json();",
+         "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+         "});"
+        ],
+        "_lastExecutionId": "974573c7-0c75-494a-ad3f-93a8641c50c3"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "080a8c33-faad-4289-a24a-c7bf7097afde",
+     "status": "Unauthorized",
+     "code": 401,
+     "cookie": [],
+     "responseTime": 68,
+     "responseSize": 143
+    },
+    "id": "6f39c08c-8857-4ccf-bf05-4d624cf8aa7f",
+    "assertions": [
+     {
+      "assertion": "T04: 401 Unauthorized",
+      "skipped": false
+     },
+     {
+      "assertion": "Generic message (no user enumeration)",
+      "skipped": false
+     },
+     {
+      "assertion": "Error body has the standard shape",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "ea61349c-0e43-449e-bd93-6143cf843f2f",
+     "length": 46,
+     "cycles": 1,
+     "position": 6,
+     "iteration": 0,
+     "httpRequestId": "dc2707fd-a9c7-4bd6-ba14-ce43544e6d7b"
+    },
+    "item": {
+     "id": "b92c5e35-3998-4106-8ef5-d98e2b580485",
+     "name": "Get scam types (setup)",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "scam-types"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{reporterToken}}"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "da347b35-1b46-40e9-9a77-748bf7353aa6",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('200 OK', () => pm.response.to.have.status(200));",
+         "const types = pm.response.json();",
+         "const vc = types.find(t => t.name === 'Voice-clone call') || types[0];",
+         "pm.environment.set('scamTypeId', vc.id);",
+         "pm.test('Reporter sees active types only, without report counts', () => pm.expect(types[0]).to.not.have.property('reportCount'));"
+        ],
+        "_lastExecutionId": "aac2820d-0b9e-4b8b-8f18-3c22468459ff"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "b6c019fc-53d4-44b7-bad1-e3d3496b011f",
+     "status": "OK",
+     "code": 200,
+     "cookie": [],
+     "responseTime": 6,
+     "responseSize": 1389
+    },
+    "id": "b92c5e35-3998-4106-8ef5-d98e2b580485",
+    "assertions": [
+     {
+      "assertion": "200 OK",
+      "skipped": false
+     },
+     {
+      "assertion": "Reporter sees active types only, without report counts",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "19f6dab8-2c74-4a59-9e1d-372890ba636f",
+     "length": 46,
+     "cycles": 1,
+     "position": 7,
+     "iteration": 0,
+     "httpRequestId": "fd8dd6f7-9eab-4f9d-aa1b-c269ab80ce80"
+    },
+    "item": {
+     "id": "0f776995-d33a-4928-a6f8-53273680f7aa",
+     "name": "T05a Create report reusing a seeded phone number",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "reports"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Bearer {{reporterToken}}"
+       }
+      ],
+      "method": "POST",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"title\": \"Postman: voice clone call asking for money\",\n  \"scamTypeId\": \"{{scamTypeId}}\",\n  \"description\": \"A caller using my brother's voice asked me to send money urgently to a bank account.\",\n  \"incidentDate\": \"{{today}}\",\n  \"contactMethod\": \"CALL\",\n  \"amountLost\": 5000,\n  \"indicators\": [\n    {\n      \"type\": \"PHONE\",\n      \"value\": \"0333 555 0404\"\n    }\n  ]\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "id": "4835909a-da0f-4482-8a1f-3a60e863c672",
+        "type": "text/javascript",
+        "exec": [
+         "pm.environment.set('today', new Date().toISOString().slice(0, 10));"
+        ],
+        "_lastExecutionId": "dc9a4324-fc71-4023-9801-bc15a109aa35"
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "id": "46d5b172-3134-42fb-87cb-ae44425fd68b",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T05 create: 201 Created', () => pm.response.to.have.status(201));",
+         "const b = pm.response.json();",
+         "pm.environment.set('t5ReportId', b.id);",
+         "pm.test('Reference number generated (SRD-YYYY-NNNNNN)', () => pm.expect(b.referenceNo).to.match(/^SRD-\\d{4}-\\d{6}$/));",
+         "pm.test('Phone was normalised and masked', () => pm.expect(b.indicators[0].maskedValue).to.match(/^03/));",
+         "pm.test('Reporter response hides officer-only match fields', () => {",
+         "  pm.expect(b).to.not.have.property('flagged');",
+         "  pm.expect(b).to.not.have.property('officerNotes');",
+         "});"
+        ],
+        "_lastExecutionId": "6003fe44-4b06-4055-9590-e6194965aa41"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "e77c3b52-d96e-4ded-bb16-a5711548c35c",
+     "status": "Created",
+     "code": 201,
+     "cookie": [],
+     "responseTime": 27,
+     "responseSize": 828
+    },
+    "id": "0f776995-d33a-4928-a6f8-53273680f7aa",
+    "assertions": [
+     {
+      "assertion": "T05 create: 201 Created",
+      "skipped": false
+     },
+     {
+      "assertion": "Reference number generated (SRD-YYYY-NNNNNN)",
+      "skipped": false
+     },
+     {
+      "assertion": "Phone was normalised and masked",
+      "skipped": false
+     },
+     {
+      "assertion": "Reporter response hides officer-only match fields",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "aca72532-2515-436b-af0d-f13b576aa599",
+     "length": 46,
+     "cycles": 1,
+     "position": 8,
+     "iteration": 0,
+     "httpRequestId": "ecdc6adc-6f4d-40d5-877e-cd77e0c84336"
+    },
+    "item": {
+     "id": "8041e491-5804-42f1-bfe4-9e7175c231e4",
+     "name": "T05b Officer sees the report flagged (matchScore >= 50)",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "reports",
+        "{{t5ReportId}}"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{officerToken}}"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "2ee9d6fb-df32-4697-808b-3f2e3ec69554",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('200 OK', () => pm.response.to.have.status(200));",
+         "const b = pm.response.json();",
+         "pm.test('T05: flagged true, matchScore 50 or more', () => {",
+         "  pm.expect(b.flagged).to.eql(true);",
+         "  pm.expect(b.matchScore).to.be.at.least(50);",
+         "});"
+        ],
+        "_lastExecutionId": "c5c3ca8c-fd92-4707-8859-4b826994fa2a"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "9434a0af-06b1-41d6-9d8a-cf2e6ba7f976",
+     "status": "OK",
+     "code": 200,
+     "cookie": [],
+     "responseTime": 13,
+     "responseSize": 1179
+    },
+    "id": "8041e491-5804-42f1-bfe4-9e7175c231e4",
+    "assertions": [
+     {
+      "assertion": "200 OK",
+      "skipped": false
+     },
+     {
+      "assertion": "T05: flagged true, matchScore 50 or more",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "b9cc30e9-3e4f-4cab-aa3a-c99b46dcca94",
+     "length": 46,
+     "cycles": 1,
+     "position": 9,
+     "iteration": 0,
+     "httpRequestId": "4f82bd44-b67a-4e99-98ab-3890b97476f4"
+    },
+    "item": {
+     "id": "093c549e-d4b1-47d1-9041-8f584e3dcc38",
+     "name": "T05c Reporter reads own report",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "reports",
+        "{{t5ReportId}}"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{reporterToken}}"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "e4005bfc-74e7-4426-9bfb-7b9f7d1b076f",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T05 read: 200 OK', () => pm.response.to.have.status(200));",
+         "pm.test('Status is SUBMITTED and editable', () => {",
+         "  const b = pm.response.json();",
+         "  pm.expect(b.status).to.eql('SUBMITTED');",
+         "  pm.expect(b.canEdit).to.eql(true);",
+         "});"
+        ],
+        "_lastExecutionId": "cdb733a5-1fb3-4ec0-bb54-b9dbd881c033"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "f15edf40-50b0-44b9-9f75-dd19f2e6b2d3",
+     "status": "OK",
+     "code": 200,
+     "cookie": [],
+     "responseTime": 17,
+     "responseSize": 828
+    },
+    "id": "093c549e-d4b1-47d1-9041-8f584e3dcc38",
+    "assertions": [
+     {
+      "assertion": "T05 read: 200 OK",
+      "skipped": false
+     },
+     {
+      "assertion": "Status is SUBMITTED and editable",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "2f7994be-060b-4309-930d-ff2236a86143",
+     "length": 46,
+     "cycles": 1,
+     "position": 10,
+     "iteration": 0,
+     "httpRequestId": "38f878a5-fb1f-4d24-84e7-6fabb2a851c9"
+    },
+    "item": {
+     "id": "af91c149-c298-40ca-9843-98386b9091e8",
+     "name": "T05d Reporter edits the title",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "reports",
+        "{{t5ReportId}}"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Bearer {{reporterToken}}"
+       }
+      ],
+      "method": "PATCH",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"title\": \"Postman: voice clone call (edited)\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "7c2c8511-d04f-49a7-a453-a8af5677a5a2",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T05 edit: 200 OK', () => pm.response.to.have.status(200));",
+         "pm.test('Title updated', () => pm.expect(pm.response.json().title).to.eql('Postman: voice clone call (edited)'));"
+        ],
+        "_lastExecutionId": "e1d2bf30-ebbd-4369-94a6-fe3d2267901e"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "10d26e54-2eef-42ab-b8aa-ef0ca6606a49",
+     "status": "OK",
+     "code": 200,
+     "cookie": [],
+     "responseTime": 19,
+     "responseSize": 917
+    },
+    "id": "af91c149-c298-40ca-9843-98386b9091e8",
+    "assertions": [
+     {
+      "assertion": "T05 edit: 200 OK",
+      "skipped": false
+     },
+     {
+      "assertion": "Title updated",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "f7454fd5-4a32-4018-9b51-8e78d2d2dbbf",
+     "length": 46,
+     "cycles": 1,
+     "position": 11,
+     "iteration": 0,
+     "httpRequestId": "865a28a2-2865-4121-a5ce-21fea11d5f4d"
+    },
+    "item": {
+     "id": "30aeda19-35c2-4c0a-a620-350f1ac689bd",
+     "name": "T05e Reporter tries to set status (mass assignment) -> 400",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "reports",
+        "{{t5ReportId}}"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Bearer {{reporterToken}}"
+       }
+      ],
+      "method": "PATCH",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"status\": \"CLOSED\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "362a2df1-6bb4-4c13-88da-1b9318b07a69",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('Unknown/forbidden field rejected with 400', () => pm.response.to.have.status(400));",
+         "pm.test('Message names the property', () => pm.expect(pm.response.json().message.join(' ')).to.include('status should not exist'));"
+        ],
+        "_lastExecutionId": "5698af5b-34ae-4bf2-8dc5-cececee9d4d2"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "504d943f-6c32-42fe-bea5-e3ad18570bc4",
+     "status": "Bad Request",
+     "code": 400,
+     "cookie": [],
+     "responseTime": 4,
+     "responseSize": 185
+    },
+    "id": "30aeda19-35c2-4c0a-a620-350f1ac689bd",
+    "assertions": [
+     {
+      "assertion": "Unknown/forbidden field rejected with 400",
+      "skipped": false
+     },
+     {
+      "assertion": "Message names the property",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "c31baa80-7a0b-4add-9a9e-c6b50e08821a",
+     "length": 46,
+     "cycles": 1,
+     "position": 12,
+     "iteration": 0,
+     "httpRequestId": "3c9cb993-71a5-4cf5-86d5-7dba72f8d8bb"
+    },
+    "item": {
+     "id": "640b42c7-1d67-4ac2-b078-5a2bc7e0f326",
+     "name": "T05f Reporter withdraws the report",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "reports",
+        "{{t5ReportId}}"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{reporterToken}}"
+       }
+      ],
+      "method": "DELETE"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "8af3897c-c139-40c1-b2f7-ed9b63bcb92a",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T05 withdraw: 204 No Content', () => pm.response.to.have.status(204));"
+        ],
+        "_lastExecutionId": "cbddd8a8-9e42-4d31-8181-233269d05c84"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "260aa74d-5d6c-417d-8ea7-5701362b34a5",
+     "status": "No Content",
+     "code": 204,
+     "cookie": [],
+     "responseTime": 5,
+     "responseSize": 0
+    },
+    "id": "640b42c7-1d67-4ac2-b078-5a2bc7e0f326",
+    "assertions": [
+     {
+      "assertion": "T05 withdraw: 204 No Content",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "b3db5f79-00cb-4a4c-92f9-e2c01c11ae60",
+     "length": 46,
+     "cycles": 1,
+     "position": 13,
+     "iteration": 0,
+     "httpRequestId": "0ce9c62a-e5a4-440c-bfed-bc1fe30b9189"
+    },
+    "item": {
+     "id": "79af040e-8c65-4d03-8339-de6590f21ee6",
+     "name": "T06 Create report with future date and negative amount",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "reports"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Bearer {{reporterToken}}"
+       }
+      ],
+      "method": "POST",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"title\": \"Invalid report\",\n  \"scamTypeId\": \"{{scamTypeId}}\",\n  \"description\": \"This report has invalid fields on purpose.\",\n  \"incidentDate\": \"2999-01-01\",\n  \"contactMethod\": \"CALL\",\n  \"amountLost\": -10\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "dfcdd942-8720-4f2a-bc9d-145cb6484254",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T06: 400 Bad Request', () => pm.response.to.have.status(400));",
+         "const msg = pm.response.json().message.join(' ');",
+         "pm.test('Explains both problems', () => {",
+         "  pm.expect(msg).to.include('incidentDate');",
+         "  pm.expect(msg).to.include('amountLost');",
+         "});",
+         "pm.test('Error body has the standard shape', () => {",
+         "  const b = pm.response.json();",
+         "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+         "});"
+        ],
+        "_lastExecutionId": "70f61393-e068-4643-b7f0-011fe7d4f35a"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "588aa474-d3ef-4cbb-98f3-bd5ef6bac1ba",
+     "status": "Bad Request",
+     "code": 400,
+     "cookie": [],
+     "responseTime": 3,
+     "responseSize": 184
+    },
+    "id": "79af040e-8c65-4d03-8339-de6590f21ee6",
+    "assertions": [
+     {
+      "assertion": "T06: 400 Bad Request",
+      "skipped": false
+     },
+     {
+      "assertion": "Explains both problems",
+      "skipped": false
+     },
+     {
+      "assertion": "Error body has the standard shape",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "92d761f3-9978-45a2-9098-0ba73366dd39",
+     "length": 46,
+     "cycles": 1,
+     "position": 14,
+     "iteration": 0,
+     "httpRequestId": "2b48ef22-9d9d-46c6-90d2-b69cca6f303d"
+    },
+    "item": {
+     "id": "e5140bba-ed6b-4f64-a2e0-ae5b4ff2ee75",
+     "name": "T07 GET /reports with no token",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "reports"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "d2cc5a40-c17a-42dd-b957-78082454ab49",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T07: 401 Unauthorized', () => pm.response.to.have.status(401));",
+         "pm.test('Error body has the standard shape', () => {",
+         "  const b = pm.response.json();",
+         "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+         "});"
+        ],
+        "_lastExecutionId": "d75e5d6f-87c7-4c4e-aaa8-df2fedb98a47"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "54d313d1-794c-46b7-a4b2-64de5152931e",
+     "status": "Unauthorized",
+     "code": 401,
+     "cookie": [],
+     "responseTime": 1,
+     "responseSize": 135
+    },
+    "id": "e5140bba-ed6b-4f64-a2e0-ae5b4ff2ee75",
+    "assertions": [
+     {
+      "assertion": "T07: 401 Unauthorized",
+      "skipped": false
+     },
+     {
+      "assertion": "Error body has the standard shape",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "9a8e28de-9854-4e2c-88d0-6e8f9f8edba9",
+     "length": 46,
+     "cycles": 1,
+     "position": 15,
+     "iteration": 0,
+     "httpRequestId": "974f4360-fec0-4958-9c70-cded8b1ba771"
+    },
+    "item": {
+     "id": "e0c91d7b-f43b-4c4d-aa03-1b5eb39704b9",
+     "name": "T08a GET /reports with a tampered token",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "reports"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{tamperedToken}}"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "id": "6ef67625-0650-4ab3-8e75-51a99e70c7e2",
+        "type": "text/javascript",
+        "exec": [
+         "const atob = require('atob');",
+         "const btoa = require('btoa');",
+         "const t = pm.environment.get('reporterToken') || 'a.b.c';",
+         "const parts = t.split('.');",
+         "const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));",
+         "payload.role = 'OFFICER'; // try to promote ourselves without re-signing",
+         "const forged = btoa(JSON.stringify(payload)).replace(/=+$/, '').replace(/\\+/g, '-').replace(/\\//g, '_');",
+         "pm.variables.set('tamperedToken', [parts[0], forged, parts[2]].join('.'));"
+        ],
+        "_lastExecutionId": "815ecc78-e5eb-4a81-bf34-dd8e4cdc7d0d"
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "id": "de8eb6fb-5f69-4501-9d6e-73cd08a7408a",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T08: 401 for a tampered token', () => pm.response.to.have.status(401));",
+         "pm.test('Message says the token is invalid', () => pm.expect(pm.response.json().message).to.match(/invalid/i));"
+        ],
+        "_lastExecutionId": "bc0b8688-19ee-4909-bb5b-64d70597ffaf"
+       }
+      }
+     ]
+    },
+    "prerequestScript": [
+     {
+      "error": {
+       "type": "Error",
+       "name": "SyntaxError",
+       "message": "Identifier 'atob' has already been declared",
+       "checksum": "c42c779efa86d6593cfdf0244c749b57",
+       "id": "bd638715-55e1-4d97-8f3f-070cc9fd2435",
+       "timestamp": 1797058640365,
+       "stacktrace": []
+      }
+     }
+    ],
+    "response": {
+     "id": "371b79f4-a34d-4b38-80a2-f16893e9f7a8",
+     "status": "Unauthorized",
+     "code": 401,
+     "cookie": [],
+     "responseTime": 1,
+     "responseSize": 128
+    },
+    "id": "e0c91d7b-f43b-4c4d-aa03-1b5eb39704b9",
+    "assertions": [
+     {
+      "assertion": "T08: 401 for a tampered token",
+      "skipped": false
+     },
+     {
+      "assertion": "Message says the token is invalid",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "1b0d0808-aac5-49ac-8524-142ee36b8df6",
+     "length": 46,
+     "cycles": 1,
+     "position": 16,
+     "iteration": 0,
+     "httpRequestId": "2cf90a86-4a4a-4afc-be7e-53c1f9c4bec0"
+    },
+    "item": {
+     "id": "05215431-dc4b-445b-b563-dbbbb58bb5a7",
+     "name": "T08b GET /reports with an expired token",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "reports"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{expiredToken}}"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "id": "142db2ad-863e-495e-baba-0f4968682795",
+        "type": "text/javascript",
+        "exec": [
+         "// Builds an HS256 JWT that expired an hour ago, signed with ciJwtSecret (the throwaway CI secret).",
+         "const CryptoJS = require('crypto-js');",
+         "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/, '').replace(/\\+/g, '-').replace(/\\//g, '_');",
+         "const enc = (obj) => b64url(CryptoJS.enc.Utf8.parse(JSON.stringify(obj)));",
+         "const now = Math.floor(Date.now() / 1000);",
+         "const header = enc({ alg: 'HS256', typ: 'JWT' });",
+         "const body = enc({ sub: pm.environment.get('reporterId'), role: 'REPORTER', tv: 0, iat: now - 7200, exp: now - 3600 });",
+         "const sig = b64url(CryptoJS.HmacSHA256(header + '.' + body, pm.environment.get('ciJwtSecret') || 'unknown'));",
+         "pm.variables.set('expiredToken', header + '.' + body + '.' + sig);"
+        ],
+        "_lastExecutionId": "62989694-eaa8-4979-8439-a85531396133"
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "id": "f0fca2df-b424-4c8f-b714-9603d70a8b67",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T08: 401 for an expired token', () => pm.response.to.have.status(401));",
+         "pm.test('Message mentions expiry (or an invalid signature if ciJwtSecret differs)', () => pm.expect(pm.response.json().message).to.match(/expired|invalid/i));"
+        ],
+        "_lastExecutionId": "1da7b40d-7821-4f0c-99b1-79c9c8b0248b"
+       }
+      }
+     ]
+    },
+    "prerequestScript": [
+     {
+      "error": {
+       "type": "Error",
+       "name": "SyntaxError",
+       "message": "Identifier 'CryptoJS' has already been declared",
+       "checksum": "a8bcc25af76b8621feed969fdb86c57c",
+       "id": "c496e2f4-cbc3-485b-bf4a-07560ae488f7",
+       "timestamp": 1797058640380,
+       "stacktrace": []
+      }
+     }
+    ],
+    "response": {
+     "id": "f2d65b8f-6bdc-4057-a9a9-5a5790e7e9fc",
+     "status": "Unauthorized",
+     "code": 401,
+     "cookie": [],
+     "responseTime": 1,
+     "responseSize": 128
+    },
+    "id": "05215431-dc4b-445b-b563-dbbbb58bb5a7",
+    "assertions": [
+     {
+      "assertion": "T08: 401 for an expired token",
+      "skipped": false
+     },
+     {
+      "assertion": "Message mentions expiry (or an invalid signature if ciJwtSecret differs)",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "637de756-74a9-4f3c-9cc5-b3f8fc3b08c0",
+     "length": 46,
+     "cycles": 1,
+     "position": 17,
+     "iteration": 0,
+     "httpRequestId": "a72bbbe4-58f4-4a5e-92f4-3996e7f29dce"
+    },
+    "item": {
+     "id": "2f125371-48a7-4c05-83d3-054d9f9660d7",
+     "name": "Find another reporter's report (setup)",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "reports"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [
+        {
+         "key": "limit",
+         "value": "50"
+        },
+        {
+         "key": "sort",
+         "value": "referenceNo"
+        }
+       ],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{officerToken}}"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "f267e7f8-8e59-43a3-8ce4-6050e8704a34",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('200 OK', () => pm.response.to.have.status(200));",
+         "const me = pm.environment.get('reporterId');",
+         "const other = pm.response.json().data.find(r => r.reporter && r.reporter.id !== me);",
+         "pm.test('Found a report owned by someone else', () => pm.expect(other).to.be.an('object'));",
+         "pm.environment.set('otherReportId', other.id);"
+        ],
+        "_lastExecutionId": "6b118efa-37df-40c8-9d50-62e60755dfbd"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "edb4ad49-c51d-4c80-822c-011dfb03c210",
+     "status": "OK",
+     "code": 200,
+     "cookie": [],
+     "responseTime": 9,
+     "responseSize": 25677
+    },
+    "id": "2f125371-48a7-4c05-83d3-054d9f9660d7",
+    "assertions": [
+     {
+      "assertion": "200 OK",
+      "skipped": false
+     },
+     {
+      "assertion": "Found a report owned by someone else",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "cd1c76a5-ca5c-45ac-92e7-714dbce7209d",
+     "length": 46,
+     "cycles": 1,
+     "position": 18,
+     "iteration": 0,
+     "httpRequestId": "9fb77f19-0f1e-49c9-8714-452f3992489f"
+    },
+    "item": {
+     "id": "b21526cf-9e7d-4b7a-b2d4-7c8903104921",
+     "name": "T09 Reporter requests another reporter's report",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "reports",
+        "{{otherReportId}}"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{reporterToken}}"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "a58705e7-c24d-4130-8497-02574e3ac045",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T09: 403 Forbidden', () => pm.response.to.have.status(403));",
+         "pm.test('Error body has the standard shape', () => {",
+         "  const b = pm.response.json();",
+         "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+         "});"
+        ],
+        "_lastExecutionId": "20fdbecd-7ca4-4454-ad5f-d4018d736785"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "0a6f24d6-1dec-4f10-899e-957e0715c2f5",
+     "status": "Forbidden",
+     "code": 403,
+     "cookie": [],
+     "responseTime": 6,
+     "responseSize": 185
+    },
+    "id": "b21526cf-9e7d-4b7a-b2d4-7c8903104921",
+    "assertions": [
+     {
+      "assertion": "T09: 403 Forbidden",
+      "skipped": false
+     },
+     {
+      "assertion": "Error body has the standard shape",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "cd2d1193-1cb0-49b1-8970-493910a29a3a",
+     "length": 46,
+     "cycles": 1,
+     "position": 19,
+     "iteration": 0,
+     "httpRequestId": "f0e4516e-9c13-4143-99d6-e80967d2c4ef"
+    },
+    "item": {
+     "id": "f04d58bd-e306-4165-aeb8-13ead2a47db7",
+     "name": "T10 Reporter requests GET /audit-logs",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "audit-logs"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{reporterToken}}"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "2ff02102-a6ad-4cf8-b56d-d200d66a4a16",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T10: 403 Forbidden', () => pm.response.to.have.status(403));",
+         "pm.test('Error body has the standard shape', () => {",
+         "  const b = pm.response.json();",
+         "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+         "});"
+        ],
+        "_lastExecutionId": "f3852a60-02bf-452d-ac08-fdd2a0e7f864"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "55b16cf6-771d-4412-b7c9-634565e1f0b4",
+     "status": "Forbidden",
+     "code": 403,
+     "cookie": [],
+     "responseTime": 2,
+     "responseSize": 164
+    },
+    "id": "f04d58bd-e306-4165-aeb8-13ead2a47db7",
+    "assertions": [
+     {
+      "assertion": "T10: 403 Forbidden",
+      "skipped": false
+     },
+     {
+      "assertion": "Error body has the standard shape",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "7c16e963-16b7-4d18-a62d-ba98ae68edfd",
+     "length": 46,
+     "cycles": 1,
+     "position": 20,
+     "iteration": 0,
+     "httpRequestId": "fe6c4e8c-2107-4b30-8f3f-b59f632334ed"
+    },
+    "item": {
+     "id": "27a42328-f1b1-4432-b983-d03037420f3d",
+     "name": "T11a Officer reads audit count (before)",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "audit-logs"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [
+        {
+         "key": "limit",
+         "value": "1"
+        }
+       ],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{officerToken}}"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "46023cf6-d993-4baa-b611-2ef98e563820",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('200 OK', () => pm.response.to.have.status(200));",
+         "pm.environment.set('auditCountBefore', pm.response.json().meta.total);"
+        ],
+        "_lastExecutionId": "d055fe5e-8f53-44e9-9eb4-5f4dff7705ea"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "f255eec9-84d1-43ac-9bb2-466cea8403b3",
+     "status": "OK",
+     "code": 200,
+     "cookie": [],
+     "responseTime": 4,
+     "responseSize": 482
+    },
+    "id": "27a42328-f1b1-4432-b983-d03037420f3d",
+    "assertions": [
+     {
+      "assertion": "200 OK",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "be668885-83c4-47ea-b1c3-1e867f095b6d",
+     "length": 46,
+     "cycles": 1,
+     "position": 21,
+     "iteration": 0,
+     "httpRequestId": "02b2eaee-22f5-4a9a-85b1-0806bb42553f"
+    },
+    "item": {
+     "id": "295e25d7-d740-45b9-881c-b8572e937002",
+     "name": "T11b Officer reads case count (before)",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "cases"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [
+        {
+         "key": "limit",
+         "value": "1"
+        }
+       ],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{officerToken}}"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "3da06b5b-328b-48bc-b8d1-d18cb0229af1",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('200 OK', () => pm.response.to.have.status(200));",
+         "pm.environment.set('caseCountBefore', pm.response.json().meta.total);"
+        ],
+        "_lastExecutionId": "853ed7b3-7be4-46be-9dfc-4a752508111c"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "6c5cbef1-df60-4a7b-9d74-7823f6a8ef60",
+     "status": "OK",
+     "code": 200,
+     "cookie": [],
+     "responseTime": 5,
+     "responseSize": 444
+    },
+    "id": "295e25d7-d740-45b9-881c-b8572e937002",
+    "assertions": [
+     {
+      "assertion": "200 OK",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "9e59add2-0aea-4a10-a8f9-5953e47ec779",
+     "length": 46,
+     "cycles": 1,
+     "position": 22,
+     "iteration": 0,
+     "httpRequestId": "0fc76805-5443-41c5-83f0-e1f8ed70b963"
+    },
+    "item": {
+     "id": "c1d53018-92fc-4687-be9d-d2c55a8d5444",
+     "name": "T11c Reporter POSTs /cases",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "cases"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Bearer {{reporterToken}}"
+       }
+      ],
+      "method": "POST",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"title\": \"A reporter should not create this case\",\n  \"severity\": \"LOW\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "791f4767-19a8-4d72-8ac2-98a15f6b1845",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T11: 403 Forbidden', () => pm.response.to.have.status(403));",
+         "pm.test('Error body has the standard shape', () => {",
+         "  const b = pm.response.json();",
+         "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+         "});"
+        ],
+        "_lastExecutionId": "fd86c081-ae00-4cef-9d9f-fe91eba93484"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "f56e97b4-888b-440a-a2a3-56380e0950d1",
+     "status": "Forbidden",
+     "code": 403,
+     "cookie": [],
+     "responseTime": 2,
+     "responseSize": 159
+    },
+    "id": "c1d53018-92fc-4687-be9d-d2c55a8d5444",
+    "assertions": [
+     {
+      "assertion": "T11: 403 Forbidden",
+      "skipped": false
+     },
+     {
+      "assertion": "Error body has the standard shape",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "647b6ba8-ac59-4f7d-94c7-6f2c1b33fc36",
+     "length": 46,
+     "cycles": 1,
+     "position": 23,
+     "iteration": 0,
+     "httpRequestId": "0b9ffbc5-f0cf-446b-b076-0d641fed93bb"
+    },
+    "item": {
+     "id": "1079acaa-8995-4a29-9350-8e2ccf707a8a",
+     "name": "T11d Audit count unchanged (after)",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "audit-logs"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [
+        {
+         "key": "limit",
+         "value": "1"
+        }
+       ],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{officerToken}}"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "8860af4b-c030-42e1-ae39-e34fc25d2296",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('200 OK', () => pm.response.to.have.status(200));",
+         "pm.test('T11: no audit entry was written for the rejected request', () =>",
+         "  pm.expect(pm.response.json().meta.total).to.eql(Number(pm.environment.get('auditCountBefore'))));"
+        ],
+        "_lastExecutionId": "392b179f-d401-4be5-bfe1-56ca1ab7f8b1"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "69f5f2d7-fdae-46c2-a44e-122a9ff8abc6",
+     "status": "OK",
+     "code": 200,
+     "cookie": [],
+     "responseTime": 3,
+     "responseSize": 482
+    },
+    "id": "1079acaa-8995-4a29-9350-8e2ccf707a8a",
+    "assertions": [
+     {
+      "assertion": "200 OK",
+      "skipped": false
+     },
+     {
+      "assertion": "T11: no audit entry was written for the rejected request",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "c0787543-57f8-47a4-ac0c-1e11f9304bef",
+     "length": 46,
+     "cycles": 1,
+     "position": 24,
+     "iteration": 0,
+     "httpRequestId": "a844c3e5-b631-4624-8395-d725dd326fbe"
+    },
+    "item": {
+     "id": "fb7bc72f-998e-406c-ab6e-9c3839a91dbf",
+     "name": "T11e Case count unchanged (after)",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "cases"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [
+        {
+         "key": "limit",
+         "value": "1"
+        }
+       ],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{officerToken}}"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "26ccd897-ab6d-4b7d-a1cd-74fa7f1bf43b",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T11: no case was created', () =>",
+         "  pm.expect(pm.response.json().meta.total).to.eql(Number(pm.environment.get('caseCountBefore'))));"
+        ],
+        "_lastExecutionId": "8dd0392b-209a-4888-a60b-23c715f8fdad"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "6f5d97ee-5cd4-42f9-be0d-5a5c1460f1f1",
+     "status": "OK",
+     "code": 200,
+     "cookie": [],
+     "responseTime": 5,
+     "responseSize": 444
+    },
+    "id": "fb7bc72f-998e-406c-ab6e-9c3839a91dbf",
+    "assertions": [
+     {
+      "assertion": "T11: no case was created",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "107ee901-84e4-43e6-9a34-09b782ddd640",
+     "length": 46,
+     "cycles": 1,
+     "position": 25,
+     "iteration": 0,
+     "httpRequestId": "40a00f74-3917-4acc-b0ec-4d5fbfd00fb5"
+    },
+    "item": {
+     "id": "824c6239-3c7f-408d-ab18-2355ee338948",
+     "name": "Reporter submits the workflow report (setup)",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "reports"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Bearer {{reporterToken}}"
+       }
+      ],
+      "method": "POST",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"title\": \"Postman workflow: cloned voice asked for a transfer\",\n  \"scamTypeId\": \"{{scamTypeId}}\",\n  \"description\": \"A cloned voice of my uncle asked for a hospital payment to a bank account.\",\n  \"incidentDate\": \"{{today}}\",\n  \"contactMethod\": \"CALL\",\n  \"amountLost\": 20000,\n  \"indicators\": [\n    {\n      \"type\": \"PHONE\",\n      \"value\": \"+92 333 5550404\"\n    },\n    {\n      \"type\": \"BANK_ACCOUNT\",\n      \"value\": \"PK00 SYNT 0000 0000 0000 0404\"\n    }\n  ]\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "id": "3eb50be7-4f11-4b22-b1b5-78d66bd3b56d",
+        "type": "text/javascript",
+        "exec": [
+         "pm.environment.set('today', new Date().toISOString().slice(0, 10));"
+        ],
+        "_lastExecutionId": "6c4fd0da-c117-484a-bd94-f26edc8873ef"
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "id": "d5490968-aa9a-4b84-abd3-9c354cd53221",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('201 Created', () => pm.response.to.have.status(201));",
+         "pm.environment.set('workflowReportId', pm.response.json().id);",
+         "pm.environment.set('workflowRef', pm.response.json().referenceNo);"
+        ],
+        "_lastExecutionId": "89be510f-920b-4c33-b5ec-f2bb3d92376f"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "4db520b3-26f7-41d8-b850-39e7f93abef6",
+     "status": "Created",
+     "code": 201,
+     "cookie": [],
+     "responseTime": 17,
+     "responseSize": 1004
+    },
+    "id": "824c6239-3c7f-408d-ab18-2355ee338948",
+    "assertions": [
+     {
+      "assertion": "201 Created",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "5eb92b5b-7841-410d-ab47-46592c1332d2",
+     "length": 46,
+     "cycles": 1,
+     "position": 26,
+     "iteration": 0,
+     "httpRequestId": "617eec8e-e0ba-4e7c-a9a6-3d40c8cb9fdf"
+    },
+    "item": {
+     "id": "8d5cea6a-8a04-4520-a563-a53028c8cfb3",
+     "name": "T12 Officer GET /reports/:id/matches",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "reports",
+        "{{workflowReportId}}",
+        "matches"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{officerToken}}"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "8ef2bfc7-2ef7-4fbb-a3ff-44089fcc2f3e",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T12: 200 OK', () => pm.response.to.have.status(200));",
+         "const b = pm.response.json();",
+         "pm.test('Lists overlapping reports with shared indicators', () => {",
+         "  pm.expect(b.matches.length).to.be.at.least(1);",
+         "  pm.expect(b.matches[0].sharedIndicators.length).to.be.at.least(1);",
+         "  pm.expect(b.liveScore).to.be.at.least(50);",
+         "  pm.expect(b.level).to.eql('HIGH');",
+         "});"
+        ],
+        "_lastExecutionId": "3938a3d4-fa73-4717-adaa-61d05dbd2044"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "ad2b7d7b-783c-4f97-ae18-447fb4e08970",
+     "status": "OK",
+     "code": 200,
+     "cookie": [],
+     "responseTime": 6,
+     "responseSize": 3326
+    },
+    "id": "8d5cea6a-8a04-4520-a563-a53028c8cfb3",
+    "assertions": [
+     {
+      "assertion": "T12: 200 OK",
+      "skipped": false
+     },
+     {
+      "assertion": "Lists overlapping reports with shared indicators",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "91596f3c-43a1-4085-bb59-8a86fb299a53",
+     "length": 46,
+     "cycles": 1,
+     "position": 27,
+     "iteration": 0,
+     "httpRequestId": "16c3a2c8-7e4c-4508-95f9-3c404a03329a"
+    },
+    "item": {
+     "id": "fccd264c-fd50-4b42-8215-db00234243ad",
+     "name": "T12b Reporter cannot see matches",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "reports",
+        "{{workflowReportId}}",
+        "matches"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{reporterToken}}"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "d00eadcb-29b4-4de8-94f8-4baa7dce8fe0",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+        ],
+        "_lastExecutionId": "d1b77142-09bc-4e4f-a96f-470b451801fc"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "bd3af94a-824b-4a88-8e4e-b3a2528dca21",
+     "status": "Forbidden",
+     "code": 403,
+     "cookie": [],
+     "responseTime": 2,
+     "responseSize": 206
+    },
+    "id": "fccd264c-fd50-4b42-8215-db00234243ad",
+    "assertions": [
+     {
+      "assertion": "403 Forbidden",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "baef2fba-06f4-42b9-bdf5-e4a4acdcb8d1",
+     "length": 46,
+     "cycles": 1,
+     "position": 28,
+     "iteration": 0,
+     "httpRequestId": "06e3df11-7c0a-4600-be4d-e974a537ee05"
+    },
+    "item": {
+     "id": "53fdda9d-bbc7-41f9-b921-277af5cc1d66",
+     "name": "T13a Officer creates a case",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "cases"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Bearer {{officerToken}}"
+       }
+      ],
+      "method": "POST",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"title\": \"Postman CRUD case (will be deleted)\",\n  \"severity\": \"MEDIUM\",\n  \"summary\": \"Created by the Postman collection.\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "b3b820c9-b2e7-4450-ac07-fa5b06483c70",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T13 create: 201 Created', () => pm.response.to.have.status(201));",
+         "const b = pm.response.json();",
+         "pm.environment.set('crudCaseId', b.id);",
+         "pm.test('Case number generated and status OPEN', () => {",
+         "  pm.expect(b.caseNumber).to.match(/^CASE-\\d{4}-\\d{4}$/);",
+         "  pm.expect(b.status).to.eql('OPEN');",
+         "});"
+        ],
+        "_lastExecutionId": "0bb0d638-13a6-437d-9eb8-4199ea8aac45"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "3615c1d3-4c3d-43e7-b934-1c42e959d592",
+     "status": "Created",
+     "code": 201,
+     "cookie": [],
+     "responseTime": 8,
+     "responseSize": 666
+    },
+    "id": "53fdda9d-bbc7-41f9-b921-277af5cc1d66",
+    "assertions": [
+     {
+      "assertion": "T13 create: 201 Created",
+      "skipped": false
+     },
+     {
+      "assertion": "Case number generated and status OPEN",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "ebe06421-f296-4433-8319-eb7615600e21",
+     "length": 46,
+     "cycles": 1,
+     "position": 29,
+     "iteration": 0,
+     "httpRequestId": "9068a89d-40a8-4620-89aa-35a953d04606"
+    },
+    "item": {
+     "id": "e7a85a83-5649-41f4-8719-fbd83b2112ad",
+     "name": "T13b Officer reads the case",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "cases",
+        "{{crudCaseId}}"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{officerToken}}"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "0d2618b0-e50d-440b-9938-b1de1f68323a",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T13 read: 200 OK', () => pm.response.to.have.status(200));",
+         "pm.test('Allowed transitions are listed', () => pm.expect(pm.response.json().allowedTransitions).to.eql(['INVESTIGATING']));"
+        ],
+        "_lastExecutionId": "224fd6b2-9cba-46da-b6d0-aa05a55b83de"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "d262ee6b-06d0-46f3-8920-f2833e4f8053",
+     "status": "OK",
+     "code": 200,
+     "cookie": [],
+     "responseTime": 5,
+     "responseSize": 666
+    },
+    "id": "e7a85a83-5649-41f4-8719-fbd83b2112ad",
+    "assertions": [
+     {
+      "assertion": "T13 read: 200 OK",
+      "skipped": false
+     },
+     {
+      "assertion": "Allowed transitions are listed",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "19d0e35a-eabb-46e7-a4ac-07ffd47a4177",
+     "length": 46,
+     "cycles": 1,
+     "position": 30,
+     "iteration": 0,
+     "httpRequestId": "e9f540fb-96d7-44c9-8419-67a46e671a2f"
+    },
+    "item": {
+     "id": "a12dad94-9131-4f32-8908-021447c0cce0",
+     "name": "T13c Officer updates status OPEN -> INVESTIGATING",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "cases",
+        "{{crudCaseId}}"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Bearer {{officerToken}}"
+       }
+      ],
+      "method": "PATCH",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"status\": \"INVESTIGATING\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "0f1dfa22-4ad6-4a02-b60d-a110b6099478",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T13 update: 200 OK', () => pm.response.to.have.status(200));",
+         "pm.test('Status changed', () => pm.expect(pm.response.json().status).to.eql('INVESTIGATING'));"
+        ],
+        "_lastExecutionId": "813b7e43-b54d-4778-ae9f-f0362abfc4db"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "8b4ae29a-146e-4f6a-a70f-b02a3ffc2203",
+     "status": "OK",
+     "code": 200,
+     "cookie": [],
+     "responseTime": 7,
+     "responseSize": 682
+    },
+    "id": "a12dad94-9131-4f32-8908-021447c0cce0",
+    "assertions": [
+     {
+      "assertion": "T13 update: 200 OK",
+      "skipped": false
+     },
+     {
+      "assertion": "Status changed",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "4cd9ee20-0290-40d3-97d3-1f6cee1e802d",
+     "length": 46,
+     "cycles": 1,
+     "position": 31,
+     "iteration": 0,
+     "httpRequestId": "c1ddc984-703d-442f-b38a-2ee2cbd42ddf"
+    },
+    "item": {
+     "id": "f10c44c1-3650-4a89-a647-9eb6a64e2b25",
+     "name": "T13d Invalid transition INVESTIGATING -> CLOSED",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "cases",
+        "{{crudCaseId}}"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Bearer {{officerToken}}"
+       }
+      ],
+      "method": "PATCH",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"status\": \"CLOSED\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "921c0c6b-ab14-434f-9da9-cb4573246096",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('409 Conflict for an invalid transition', () => pm.response.to.have.status(409));",
+         "pm.test('Error body has the standard shape', () => {",
+         "  const b = pm.response.json();",
+         "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+         "});"
+        ],
+        "_lastExecutionId": "27a49349-140d-4795-a1f4-1e8f2743a912"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "4075a3f8-a007-4720-b4ce-be438f8f810e",
+     "status": "Conflict",
+     "code": 409,
+     "cookie": [],
+     "responseTime": 3,
+     "responseSize": 223
+    },
+    "id": "f10c44c1-3650-4a89-a647-9eb6a64e2b25",
+    "assertions": [
+     {
+      "assertion": "409 Conflict for an invalid transition",
+      "skipped": false
+     },
+     {
+      "assertion": "Error body has the standard shape",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "9bf789eb-8a6f-4cc2-b9af-be2b1967a495",
+     "length": 46,
+     "cycles": 1,
+     "position": 32,
+     "iteration": 0,
+     "httpRequestId": "5f2658ef-e5f4-4fb2-9503-a38a3a32b611"
+    },
+    "item": {
+     "id": "9c7bc201-9e87-4ff5-8fbe-a8c897655e7c",
+     "name": "T13e Officer deletes the empty case",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "cases",
+        "{{crudCaseId}}"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{officerToken}}"
+       }
+      ],
+      "method": "DELETE"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "cf070474-a7dc-4168-a7f3-dc978b260da3",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T13 delete: 204 No Content', () => pm.response.to.have.status(204));"
+        ],
+        "_lastExecutionId": "b2cd768b-baad-4488-a807-0e2a1f5ba310"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "a6c4fece-aa12-407c-8c8f-cd65cb430b25",
+     "status": "No Content",
+     "code": 204,
+     "cookie": [],
+     "responseTime": 5,
+     "responseSize": 0
+    },
+    "id": "9c7bc201-9e87-4ff5-8fbe-a8c897655e7c",
+    "assertions": [
+     {
+      "assertion": "T13 delete: 204 No Content",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "d0f751ed-4d8b-4a5c-baea-7ab59180e47c",
+     "length": 46,
+     "cycles": 1,
+     "position": 33,
+     "iteration": 0,
+     "httpRequestId": "060f4283-b790-4948-901c-134308fdf105"
+    },
+    "item": {
+     "id": "7fe85a5c-d4fe-4948-8871-eb145ac9e115",
+     "name": "T13f Deleted case is gone",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "cases",
+        "{{crudCaseId}}"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{officerToken}}"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "4ab61330-91d1-49e7-b9e1-b29b774d2ee7",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+        ],
+        "_lastExecutionId": "6b8acb5b-02d5-43fb-a09b-fc0122abc6f4"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "cbdb44b5-7710-4372-9b21-acaffaa4227a",
+     "status": "Not Found",
+     "code": 404,
+     "cookie": [],
+     "responseTime": 3,
+     "responseSize": 161
+    },
+    "id": "7fe85a5c-d4fe-4948-8871-eb145ac9e115",
+    "assertions": [
+     {
+      "assertion": "404 Not Found",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "3b054f52-6fca-4f92-8ed2-5aa007265c3d",
+     "length": 46,
+     "cycles": 1,
+     "position": 34,
+     "iteration": 0,
+     "httpRequestId": "afb74930-7aba-4624-8968-d736117ee024"
+    },
+    "item": {
+     "id": "822f8ac7-0160-4663-8817-89cd69e10b48",
+     "name": "T14a Officer opens the workflow case",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "cases"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Bearer {{officerToken}}"
+       }
+      ],
+      "method": "POST",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"title\": \"Postman workflow: voice-clone ring\",\n  \"severity\": \"HIGH\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "16c539d3-02f4-4631-b4e2-446fcc891aa8",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('201 Created', () => pm.response.to.have.status(201));",
+         "pm.environment.set('workflowCaseId', pm.response.json().id);"
+        ],
+        "_lastExecutionId": "e5a0bc77-9429-4553-97a9-76bb4b60b340"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "063ff29e-33a8-4bbf-8e26-9eff163e5e88",
+     "status": "Created",
+     "code": 201,
+     "cookie": [],
+     "responseTime": 7,
+     "responseSize": 631
+    },
+    "id": "822f8ac7-0160-4663-8817-89cd69e10b48",
+    "assertions": [
+     {
+      "assertion": "201 Created",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "bed72fc9-8e27-49d0-aa60-b3f375251bf9",
+     "length": 46,
+     "cycles": 1,
+     "position": 35,
+     "iteration": 0,
+     "httpRequestId": "76d9290e-dc78-409e-97e8-47cc98f17d18"
+    },
+    "item": {
+     "id": "4ef29c40-e5bb-4362-9685-e00c4c8df376",
+     "name": "T14b Officer links the report to the case",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "cases",
+        "{{workflowCaseId}}",
+        "reports"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Bearer {{officerToken}}"
+       }
+      ],
+      "method": "POST",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"reportId\": \"{{workflowReportId}}\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "bcb3f332-9204-4eec-8271-7229259f5d58",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T14 link: 200 OK', () => pm.response.to.have.status(200));",
+         "const b = pm.response.json();",
+         "pm.test('Case now has the report and its loss', () => {",
+         "  pm.expect(b.stats.reportCount).to.eql(1);",
+         "  pm.expect(b.reports[0].status).to.eql('LINKED');",
+         "});"
+        ],
+        "_lastExecutionId": "3131c2e6-d7f2-4f96-929e-fd6a15cd94cd"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "f5fd3fba-65e5-4b3e-883c-85e87a63d35b",
+     "status": "OK",
+     "code": 200,
+     "cookie": [],
+     "responseTime": 12,
+     "responseSize": 1358
+    },
+    "id": "4ef29c40-e5bb-4362-9685-e00c4c8df376",
+    "assertions": [
+     {
+      "assertion": "T14 link: 200 OK",
+      "skipped": false
+     },
+     {
+      "assertion": "Case now has the report and its loss",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "d42876fa-a882-4d16-b3ef-630d35071783",
+     "length": 46,
+     "cycles": 1,
+     "position": 36,
+     "iteration": 0,
+     "httpRequestId": "ca6017e9-7f24-4bc6-8c0c-cf5a52675783"
+    },
+    "item": {
+     "id": "416f47d1-5dbc-48c9-b379-457fdd599dd3",
+     "name": "T14c Linking the same report again -> 409",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "cases",
+        "{{workflowCaseId}}",
+        "reports"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Bearer {{officerToken}}"
+       }
+      ],
+      "method": "POST",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"reportId\": \"{{workflowReportId}}\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "91c4081d-074e-4c4e-9c2b-f29b19be711c",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('409 Conflict: already linked', () => pm.response.to.have.status(409));"
+        ],
+        "_lastExecutionId": "c41299bb-75c0-4eeb-8ec2-d18d2e1e96a9"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "a3f8313b-caa9-45c7-b7a6-1802ff7ee9a2",
+     "status": "Conflict",
+     "code": 409,
+     "cookie": [],
+     "responseTime": 3,
+     "responseSize": 191
+    },
+    "id": "416f47d1-5dbc-48c9-b379-457fdd599dd3",
+    "assertions": [
+     {
+      "assertion": "409 Conflict: already linked",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "0f3209ff-7b14-43cb-b20c-0936ccb109e5",
+     "length": 46,
+     "cycles": 1,
+     "position": 37,
+     "iteration": 0,
+     "httpRequestId": "781fcb83-bf20-4f09-8f6d-5bb55bcae69d"
+    },
+    "item": {
+     "id": "d4ae45d0-779c-4c99-8c29-040e57afa112",
+     "name": "T14d Officer adds ACCOUNT_FREEZE_REQUESTED",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "cases",
+        "{{workflowCaseId}}",
+        "actions"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Bearer {{officerToken}}"
+       }
+      ],
+      "method": "POST",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"type\": \"ACCOUNT_FREEZE_REQUESTED\",\n  \"note\": \"Freeze requested for the receiving IBAN (simulation).\",\n  \"visibleToReporter\": true\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "35a97130-948c-447f-a93f-3652777a8375",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T14 action: 201 Created', () => pm.response.to.have.status(201));",
+         "pm.environment.set('actionId', pm.response.json().id);",
+         "pm.test('Action is PENDING and public', () => {",
+         "  pm.expect(pm.response.json().status).to.eql('PENDING');",
+         "  pm.expect(pm.response.json().visibleToReporter).to.eql(true);",
+         "});"
+        ],
+        "_lastExecutionId": "27f25c98-26f1-42db-ab08-43adf62e11e9"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "62e53747-b201-444d-bfbc-d0616fec97aa",
+     "status": "Created",
+     "code": 201,
+     "cookie": [],
+     "responseTime": 4,
+     "responseSize": 418
+    },
+    "id": "d4ae45d0-779c-4c99-8c29-040e57afa112",
+    "assertions": [
+     {
+      "assertion": "T14 action: 201 Created",
+      "skipped": false
+     },
+     {
+      "assertion": "Action is PENDING and public",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "7277e53f-f65b-4d92-91f3-603b4178bff9",
+     "length": 46,
+     "cycles": 1,
+     "position": 38,
+     "iteration": 0,
+     "httpRequestId": "753ff831-9cfd-424a-9581-4b060b2bf562"
+    },
+    "item": {
+     "id": "792618bf-0ba6-4e3a-8152-8868ff5638e2",
+     "name": "T14e Case OPEN -> INVESTIGATING",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "cases",
+        "{{workflowCaseId}}"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Bearer {{officerToken}}"
+       }
+      ],
+      "method": "PATCH",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"status\": \"INVESTIGATING\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "c7f2a49e-4781-4155-b2cb-2082be989869",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('200 OK', () => pm.response.to.have.status(200));"
+        ],
+        "_lastExecutionId": "00dedafd-3c11-4868-9541-cb6449740cce"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "5d2c3f8f-9a4f-4bd2-b141-675852b67d4e",
+     "status": "OK",
+     "code": 200,
+     "cookie": [],
+     "responseTime": 12,
+     "responseSize": 1793
+    },
+    "id": "792618bf-0ba6-4e3a-8152-8868ff5638e2",
+    "assertions": [
+     {
+      "assertion": "200 OK",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "cc543429-67f6-4f8c-95bb-31a36ce11200",
+     "length": 46,
+     "cycles": 1,
+     "position": 39,
+     "iteration": 0,
+     "httpRequestId": "4307dca0-f1f9-4f53-af2e-d7e225609fbe"
+    },
+    "item": {
+     "id": "45395a23-81a6-4219-b9e7-6d1f6e77d891",
+     "name": "T14f Case INVESTIGATING -> ESCALATED",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "cases",
+        "{{workflowCaseId}}"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Bearer {{officerToken}}"
+       }
+      ],
+      "method": "PATCH",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"status\": \"ESCALATED\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "9c4a5d6f-440f-4bf4-b27d-ad69a276ca48",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('200 OK', () => pm.response.to.have.status(200));",
+         "pm.test('Case is ESCALATED', () => pm.expect(pm.response.json().status).to.eql('ESCALATED'));"
+        ],
+        "_lastExecutionId": "2278e2fb-5327-4e6d-afd9-3c5a79448418"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "396a116f-56e4-4cc7-bc30-920b3afb929e",
+     "status": "OK",
+     "code": 200,
+     "cookie": [],
+     "responseTime": 10,
+     "responseSize": 1793
+    },
+    "id": "45395a23-81a6-4219-b9e7-6d1f6e77d891",
+    "assertions": [
+     {
+      "assertion": "200 OK",
+      "skipped": false
+     },
+     {
+      "assertion": "Case is ESCALATED",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "e47318ba-854b-41a7-9bc3-118910022f5a",
+     "length": 46,
+     "cycles": 1,
+     "position": 40,
+     "iteration": 0,
+     "httpRequestId": "9e307dd8-d8a4-476b-82bf-35b18f0a8b01"
+    },
+    "item": {
+     "id": "16b91adb-6f0f-4175-9b9a-2720423e0dcd",
+     "name": "T14g Officer marks the action DONE",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "actions",
+        "{{actionId}}"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Authorization",
+        "value": "Bearer {{officerToken}}"
+       }
+      ],
+      "method": "PATCH",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"status\": \"DONE\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "02aad730-80ec-480b-a464-1b8b00007bf7",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('200 OK', () => pm.response.to.have.status(200));",
+         "pm.test('completedAt is set', () => pm.expect(pm.response.json().completedAt).to.be.a('string'));"
+        ],
+        "_lastExecutionId": "81ae188e-7221-4d4c-921d-eceaf80f1e6f"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "89523ec2-ac32-43aa-8dfb-480170f01828",
+     "status": "OK",
+     "code": 200,
+     "cookie": [],
+     "responseTime": 6,
+     "responseSize": 437
+    },
+    "id": "16b91adb-6f0f-4175-9b9a-2720423e0dcd",
+    "assertions": [
+     {
+      "assertion": "200 OK",
+      "skipped": false
+     },
+     {
+      "assertion": "completedAt is set",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "0fb8ef1b-03e8-4ac5-bc97-1e3ed926d23d",
+     "length": 46,
+     "cycles": 1,
+     "position": 41,
+     "iteration": 0,
+     "httpRequestId": "9b8e59a0-1041-41b4-8081-e53d822ba577"
+    },
+    "item": {
+     "id": "a6ccb7df-7f1e-4f87-ac96-fa50f0c0a91f",
+     "name": "T14h Reporter reads the updated timeline",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "reports",
+        "{{workflowReportId}}"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{reporterToken}}"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "760adef2-f2ba-4b74-9d13-26f8afcab1d1",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T14 reporter read: 200 OK', () => pm.response.to.have.status(200));",
+         "const b = pm.response.json();",
+         "pm.test('Report is LINKED and its case is ESCALATED', () => {",
+         "  pm.expect(b.status).to.eql('LINKED');",
+         "  pm.expect(b.case.status).to.eql('ESCALATED');",
+         "});",
+         "pm.test('Public action is visible on the timeline', () =>",
+         "  pm.expect(b.timeline.some(e => e.kind === 'ACTION' && e.title === 'Account freeze requested')).to.eql(true));",
+         "pm.test('Officer-only fields stay hidden', () => {",
+         "  pm.expect(b).to.not.have.property('officerNotes');",
+         "  pm.expect(b).to.not.have.property('matchScore');",
+         "});"
+        ],
+        "_lastExecutionId": "e1c28504-1848-402c-975a-216e7c0db51b"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "3c067acb-63ac-473f-af29-8979f80aef7d",
+     "status": "OK",
+     "code": 200,
+     "cookie": [],
+     "responseTime": 7,
+     "responseSize": 1756
+    },
+    "id": "a6ccb7df-7f1e-4f87-ac96-fa50f0c0a91f",
+    "assertions": [
+     {
+      "assertion": "T14 reporter read: 200 OK",
+      "skipped": false
+     },
+     {
+      "assertion": "Report is LINKED and its case is ESCALATED",
+      "skipped": false
+     },
+     {
+      "assertion": "Public action is visible on the timeline",
+      "skipped": false
+     },
+     {
+      "assertion": "Officer-only fields stay hidden",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "d931dbea-b715-4967-9797-a38747a168e4",
+     "length": 46,
+     "cycles": 1,
+     "position": 42,
+     "iteration": 0,
+     "httpRequestId": "d5ae3405-b31e-4993-a918-a945badb3e03"
+    },
+    "item": {
+     "id": "def882f7-9679-4fff-8a83-ae1536bc1f70",
+     "name": "T14i Case with actions cannot be deleted",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "cases",
+        "{{workflowCaseId}}"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{officerToken}}"
+       }
+      ],
+      "method": "DELETE"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "ce3f2b10-cecf-43fc-8699-2c8b0f5b406e",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+        ],
+        "_lastExecutionId": "73f58702-aaaf-48f8-a06c-e15cbf3afd49"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "cd3f984a-d183-461d-ad46-d985fe4eed60",
+     "status": "Conflict",
+     "code": 409,
+     "cookie": [],
+     "responseTime": 3,
+     "responseSize": 198
+    },
+    "id": "def882f7-9679-4fff-8a83-ae1536bc1f70",
+    "assertions": [
+     {
+      "assertion": "409 Conflict",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "869361bb-4ff8-42aa-b38d-d887577c0c77",
+     "length": 46,
+     "cycles": 1,
+     "position": 43,
+     "iteration": 0,
+     "httpRequestId": "4601b74c-56b9-40ed-ac80-870090f51140"
+    },
+    "item": {
+     "id": "8b430290-1dc5-414a-8740-b2de83a09c50",
+     "name": "T15 Officer GET /audit-logs",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "audit-logs"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [
+        {
+         "key": "limit",
+         "value": "50"
+        }
+       ],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{officerToken}}"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "1f933f78-1609-4a4a-9408-ac308f473a66",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T15: 200 OK', () => pm.response.to.have.status(200));",
+         "const rows = pm.response.json().data;",
+         "pm.test('Contains the case CRUD entries from T13 (CREATE and DELETE)', () => {",
+         "  const crud = rows.filter(r => r.entityId === pm.environment.get('crudCaseId'));",
+         "  pm.expect(crud.map(r => r.action)).to.include.members(['CREATE', 'DELETE']);",
+         "});",
+         "pm.test('Contains the link from T14', () =>",
+         "  pm.expect(rows.some(r => r.entityId === pm.environment.get('workflowReportId') && /linked/.test(r.summary))).to.eql(true));",
+         "pm.test('Every entry has actor, action, record and timestamp', () => rows.forEach(r => {",
+         "  pm.expect(r).to.include.keys('actor', 'action', 'entityType', 'entityId', 'createdAt');",
+         "}));",
+         "pm.test('No password, token or Authorization in any entry', () =>",
+         "  pm.expect(JSON.stringify(rows)).to.not.match(/password|token|authorization/i));"
+        ],
+        "_lastExecutionId": "1e50a7d6-4c9c-42d0-8fd1-1568e9cdb19e"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "6455ac65-5b61-4fca-84e5-85c978dc2ae4",
+     "status": "OK",
+     "code": 200,
+     "cookie": [],
+     "responseTime": 5,
+     "responseSize": 37479
+    },
+    "id": "8b430290-1dc5-414a-8740-b2de83a09c50",
+    "assertions": [
+     {
+      "assertion": "T15: 200 OK",
+      "skipped": false
+     },
+     {
+      "assertion": "Contains the case CRUD entries from T13 (CREATE and DELETE)",
+      "skipped": false
+     },
+     {
+      "assertion": "Contains the link from T14",
+      "skipped": false
+     },
+     {
+      "assertion": "Every entry has actor, action, record and timestamp",
+      "skipped": false
+     },
+     {
+      "assertion": "No password, token or Authorization in any entry",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "d4a98c72-7c07-41bb-bd5d-6819d9082249",
+     "length": 46,
+     "cycles": 1,
+     "position": 44,
+     "iteration": 0,
+     "httpRequestId": "938197a7-a2f3-4a56-90b6-5dbc3fe70eee"
+    },
+    "item": {
+     "id": "03cee85b-1aae-4b64-aa71-29f2620a7406",
+     "name": "T16a Reporter logs out",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "auth",
+        "logout"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{reporterToken}}"
+       }
+      ],
+      "method": "POST"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "f346d751-f677-454a-a558-7958e1cd1d98",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T16 logout: 204 No Content', () => pm.response.to.have.status(204));"
+        ],
+        "_lastExecutionId": "206d401e-ed3c-4081-9dec-ae194ad584d1"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "9d18e4ca-7036-4c5a-ab5f-ad5e06693970",
+     "status": "No Content",
+     "code": 204,
+     "cookie": [],
+     "responseTime": 2,
+     "responseSize": 0
+    },
+    "id": "03cee85b-1aae-4b64-aa71-29f2620a7406",
+    "assertions": [
+     {
+      "assertion": "T16 logout: 204 No Content",
+      "skipped": false
+     }
+    ]
+   },
+   {
+    "cursor": {
+     "ref": "8b608b66-5580-4ef7-bf07-d71be6740f8a",
+     "length": 46,
+     "cycles": 1,
+     "position": 45,
+     "iteration": 0,
+     "httpRequestId": "f888742e-323c-4e3e-80c8-000daeb8cb40"
+    },
+    "item": {
+     "id": "04e66d8f-9a20-4505-808f-d9f03b31cefa",
+     "name": "T16b Reusing the old token is rejected",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "auth",
+        "me"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{reporterToken}}"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "id": "b0832a56-ec13-48e9-a5a8-3841ea6eec78",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T16: 401 after logout', () => pm.response.to.have.status(401));",
+         "pm.test('Token reported as revoked', () => pm.expect(pm.response.json().message).to.match(/revoked/i));"
+        ],
+        "_lastExecutionId": "f5f2210a-9c7a-4cbf-8e9b-150af7813f0f"
+       }
+      }
+     ]
+    },
+    "response": {
+     "id": "1ae2be63-98ca-4ff8-83a3-f12fbace4edf",
+     "status": "Unauthorized",
+     "code": 401,
+     "cookie": [],
+     "responseTime": 2,
+     "responseSize": 158
+    },
+    "id": "04e66d8f-9a20-4505-808f-d9f03b31cefa",
+    "assertions": [
+     {
+      "assertion": "T16: 401 after logout",
+      "skipped": false
+     },
+     {
+      "assertion": "Token reported as revoked",
+      "skipped": false
+     }
+    ]
+   }
+  ],
+  "transfers": {
+   "responseTotal": 89000
+  },
+  "failures": [
+   {
+    "error": {
+     "type": "Error",
+     "name": "SyntaxError",
+     "message": "Identifier 'atob' has already been declared",
+     "checksum": "c42c779efa86d6593cfdf0244c749b57",
+     "id": "bd638715-55e1-4d97-8f3f-070cc9fd2435",
+     "timestamp": 1797058640365,
+     "stacktrace": []
+    },
+    "at": "prerequest-script",
+    "source": {
+     "id": "e0c91d7b-f43b-4c4d-aa03-1b5eb39704b9",
+     "name": "T08a GET /reports with a tampered token",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "reports"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{tamperedToken}}"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "id": "6ef67625-0650-4ab3-8e75-51a99e70c7e2",
+        "type": "text/javascript",
+        "exec": [
+         "const atob = require('atob');",
+         "const btoa = require('btoa');",
+         "const t = pm.environment.get('reporterToken') || 'a.b.c';",
+         "const parts = t.split('.');",
+         "const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));",
+         "payload.role = 'OFFICER'; // try to promote ourselves without re-signing",
+         "const forged = btoa(JSON.stringify(payload)).replace(/=+$/, '').replace(/\\+/g, '-').replace(/\\//g, '_');",
+         "pm.variables.set('tamperedToken', [parts[0], forged, parts[2]].join('.'));"
+        ],
+        "_lastExecutionId": "815ecc78-e5eb-4a81-bf34-dd8e4cdc7d0d"
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "id": "de8eb6fb-5f69-4501-9d6e-73cd08a7408a",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T08: 401 for a tampered token', () => pm.response.to.have.status(401));",
+         "pm.test('Message says the token is invalid', () => pm.expect(pm.response.json().message).to.match(/invalid/i));"
+        ],
+        "_lastExecutionId": "bc0b8688-19ee-4909-bb5b-64d70597ffaf"
+       }
+      }
+     ]
+    },
+    "parent": {
+     "id": "b959d9fa-5de6-4435-9381-ff66da49aaec",
+     "name": "3. Security",
+     "description": {
+      "content": "",
+      "type": "text/plain"
+     },
+     "item": [
+      {
+       "id": "e5140bba-ed6b-4f64-a2e0-ae5b4ff2ee75",
+       "name": "T07 GET /reports with no token",
+       "request": {
+        "description": {
+         "content": "",
+         "type": "text/plain"
+        },
+        "url": {
+         "path": [
+          "reports"
+         ],
+         "host": [
+          "{{baseUrl}}"
+         ],
+         "query": [],
+         "variable": []
+        },
+        "method": "GET"
+       },
+       "response": [],
+       "event": [
+        {
+         "listen": "test",
+         "script": {
+          "id": "d2cc5a40-c17a-42dd-b957-78082454ab49",
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('T07: 401 Unauthorized', () => pm.response.to.have.status(401));",
+           "pm.test('Error body has the standard shape', () => {",
+           "  const b = pm.response.json();",
+           "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+           "});"
+          ],
+          "_lastExecutionId": "d75e5d6f-87c7-4c4e-aaa8-df2fedb98a47"
+         }
+        }
+       ]
+      },
+      {
+       "id": "e0c91d7b-f43b-4c4d-aa03-1b5eb39704b9",
+       "name": "T08a GET /reports with a tampered token",
+       "request": {
+        "description": {
+         "content": "",
+         "type": "text/plain"
+        },
+        "url": {
+         "path": [
+          "reports"
+         ],
+         "host": [
+          "{{baseUrl}}"
+         ],
+         "query": [],
+         "variable": []
+        },
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{tamperedToken}}"
+         }
+        ],
+        "method": "GET"
+       },
+       "response": [],
+       "event": [
+        {
+         "listen": "prerequest",
+         "script": {
+          "id": "6ef67625-0650-4ab3-8e75-51a99e70c7e2",
+          "type": "text/javascript",
+          "exec": [
+           "const atob = require('atob');",
+           "const btoa = require('btoa');",
+           "const t = pm.environment.get('reporterToken') || 'a.b.c';",
+           "const parts = t.split('.');",
+           "const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));",
+           "payload.role = 'OFFICER'; // try to promote ourselves without re-signing",
+           "const forged = btoa(JSON.stringify(payload)).replace(/=+$/, '').replace(/\\+/g, '-').replace(/\\//g, '_');",
+           "pm.variables.set('tamperedToken', [parts[0], forged, parts[2]].join('.'));"
+          ],
+          "_lastExecutionId": "815ecc78-e5eb-4a81-bf34-dd8e4cdc7d0d"
+         }
+        },
+        {
+         "listen": "test",
+         "script": {
+          "id": "de8eb6fb-5f69-4501-9d6e-73cd08a7408a",
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('T08: 401 for a tampered token', () => pm.response.to.have.status(401));",
+           "pm.test('Message says the token is invalid', () => pm.expect(pm.response.json().message).to.match(/invalid/i));"
+          ],
+          "_lastExecutionId": "bc0b8688-19ee-4909-bb5b-64d70597ffaf"
+         }
+        }
+       ]
+      },
+      {
+       "id": "05215431-dc4b-445b-b563-dbbbb58bb5a7",
+       "name": "T08b GET /reports with an expired token",
+       "request": {
+        "description": {
+         "content": "",
+         "type": "text/plain"
+        },
+        "url": {
+         "path": [
+          "reports"
+         ],
+         "host": [
+          "{{baseUrl}}"
+         ],
+         "query": [],
+         "variable": []
+        },
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{expiredToken}}"
+         }
+        ],
+        "method": "GET"
+       },
+       "response": [],
+       "event": [
+        {
+         "listen": "prerequest",
+         "script": {
+          "id": "142db2ad-863e-495e-baba-0f4968682795",
+          "type": "text/javascript",
+          "exec": [
+           "// Builds an HS256 JWT that expired an hour ago, signed with ciJwtSecret (the throwaway CI secret).",
+           "const CryptoJS = require('crypto-js');",
+           "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/, '').replace(/\\+/g, '-').replace(/\\//g, '_');",
+           "const enc = (obj) => b64url(CryptoJS.enc.Utf8.parse(JSON.stringify(obj)));",
+           "const now = Math.floor(Date.now() / 1000);",
+           "const header = enc({ alg: 'HS256', typ: 'JWT' });",
+           "const body = enc({ sub: pm.environment.get('reporterId'), role: 'REPORTER', tv: 0, iat: now - 7200, exp: now - 3600 });",
+           "const sig = b64url(CryptoJS.HmacSHA256(header + '.' + body, pm.environment.get('ciJwtSecret') || 'unknown'));",
+           "pm.variables.set('expiredToken', header + '.' + body + '.' + sig);"
+          ],
+          "_lastExecutionId": "62989694-eaa8-4979-8439-a85531396133"
+         }
+        },
+        {
+         "listen": "test",
+         "script": {
+          "id": "f0fca2df-b424-4c8f-b714-9603d70a8b67",
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('T08: 401 for an expired token', () => pm.response.to.have.status(401));",
+           "pm.test('Message mentions expiry (or an invalid signature if ciJwtSecret differs)', () => pm.expect(pm.response.json().message).to.match(/expired|invalid/i));"
+          ],
+          "_lastExecutionId": "1da7b40d-7821-4f0c-99b1-79c9c8b0248b"
+         }
+        }
+       ]
+      },
+      {
+       "id": "2f125371-48a7-4c05-83d3-054d9f9660d7",
+       "name": "Find another reporter's report (setup)",
+       "request": {
+        "description": {
+         "content": "",
+         "type": "text/plain"
+        },
+        "url": {
+         "path": [
+          "reports"
+         ],
+         "host": [
+          "{{baseUrl}}"
+         ],
+         "query": [
+          {
+           "key": "limit",
+           "value": "50"
+          },
+          {
+           "key": "sort",
+           "value": "referenceNo"
+          }
+         ],
+         "variable": []
+        },
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{officerToken}}"
+         }
+        ],
+        "method": "GET"
+       },
+       "response": [],
+       "event": [
+        {
+         "listen": "test",
+         "script": {
+          "id": "f267e7f8-8e59-43a3-8ce4-6050e8704a34",
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('200 OK', () => pm.response.to.have.status(200));",
+           "const me = pm.environment.get('reporterId');",
+           "const other = pm.response.json().data.find(r => r.reporter && r.reporter.id !== me);",
+           "pm.test('Found a report owned by someone else', () => pm.expect(other).to.be.an('object'));",
+           "pm.environment.set('otherReportId', other.id);"
+          ],
+          "_lastExecutionId": "6b118efa-37df-40c8-9d50-62e60755dfbd"
+         }
+        }
+       ]
+      },
+      {
+       "id": "b21526cf-9e7d-4b7a-b2d4-7c8903104921",
+       "name": "T09 Reporter requests another reporter's report",
+       "request": {
+        "description": {
+         "content": "",
+         "type": "text/plain"
+        },
+        "url": {
+         "path": [
+          "reports",
+          "{{otherReportId}}"
+         ],
+         "host": [
+          "{{baseUrl}}"
+         ],
+         "query": [],
+         "variable": []
+        },
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{reporterToken}}"
+         }
+        ],
+        "method": "GET"
+       },
+       "response": [],
+       "event": [
+        {
+         "listen": "test",
+         "script": {
+          "id": "a58705e7-c24d-4130-8497-02574e3ac045",
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('T09: 403 Forbidden', () => pm.response.to.have.status(403));",
+           "pm.test('Error body has the standard shape', () => {",
+           "  const b = pm.response.json();",
+           "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+           "});"
+          ],
+          "_lastExecutionId": "20fdbecd-7ca4-4454-ad5f-d4018d736785"
+         }
+        }
+       ]
+      },
+      {
+       "id": "f04d58bd-e306-4165-aeb8-13ead2a47db7",
+       "name": "T10 Reporter requests GET /audit-logs",
+       "request": {
+        "description": {
+         "content": "",
+         "type": "text/plain"
+        },
+        "url": {
+         "path": [
+          "audit-logs"
+         ],
+         "host": [
+          "{{baseUrl}}"
+         ],
+         "query": [],
+         "variable": []
+        },
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{reporterToken}}"
+         }
+        ],
+        "method": "GET"
+       },
+       "response": [],
+       "event": [
+        {
+         "listen": "test",
+         "script": {
+          "id": "2ff02102-a6ad-4cf8-b56d-d200d66a4a16",
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('T10: 403 Forbidden', () => pm.response.to.have.status(403));",
+           "pm.test('Error body has the standard shape', () => {",
+           "  const b = pm.response.json();",
+           "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+           "});"
+          ],
+          "_lastExecutionId": "f3852a60-02bf-452d-ac08-fdd2a0e7f864"
+         }
+        }
+       ]
+      },
+      {
+       "id": "27a42328-f1b1-4432-b983-d03037420f3d",
+       "name": "T11a Officer reads audit count (before)",
+       "request": {
+        "description": {
+         "content": "",
+         "type": "text/plain"
+        },
+        "url": {
+         "path": [
+          "audit-logs"
+         ],
+         "host": [
+          "{{baseUrl}}"
+         ],
+         "query": [
+          {
+           "key": "limit",
+           "value": "1"
+          }
+         ],
+         "variable": []
+        },
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{officerToken}}"
+         }
+        ],
+        "method": "GET"
+       },
+       "response": [],
+       "event": [
+        {
+         "listen": "test",
+         "script": {
+          "id": "46023cf6-d993-4baa-b611-2ef98e563820",
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('200 OK', () => pm.response.to.have.status(200));",
+           "pm.environment.set('auditCountBefore', pm.response.json().meta.total);"
+          ],
+          "_lastExecutionId": "d055fe5e-8f53-44e9-9eb4-5f4dff7705ea"
+         }
+        }
+       ]
+      },
+      {
+       "id": "295e25d7-d740-45b9-881c-b8572e937002",
+       "name": "T11b Officer reads case count (before)",
+       "request": {
+        "description": {
+         "content": "",
+         "type": "text/plain"
+        },
+        "url": {
+         "path": [
+          "cases"
+         ],
+         "host": [
+          "{{baseUrl}}"
+         ],
+         "query": [
+          {
+           "key": "limit",
+           "value": "1"
+          }
+         ],
+         "variable": []
+        },
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{officerToken}}"
+         }
+        ],
+        "method": "GET"
+       },
+       "response": [],
+       "event": [
+        {
+         "listen": "test",
+         "script": {
+          "id": "3da06b5b-328b-48bc-b8d1-d18cb0229af1",
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('200 OK', () => pm.response.to.have.status(200));",
+           "pm.environment.set('caseCountBefore', pm.response.json().meta.total);"
+          ],
+          "_lastExecutionId": "853ed7b3-7be4-46be-9dfc-4a752508111c"
+         }
+        }
+       ]
+      },
+      {
+       "id": "c1d53018-92fc-4687-be9d-d2c55a8d5444",
+       "name": "T11c Reporter POSTs /cases",
+       "request": {
+        "description": {
+         "content": "",
+         "type": "text/plain"
+        },
+        "url": {
+         "path": [
+          "cases"
+         ],
+         "host": [
+          "{{baseUrl}}"
+         ],
+         "query": [],
+         "variable": []
+        },
+        "header": [
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         },
+         {
+          "key": "Authorization",
+          "value": "Bearer {{reporterToken}}"
+         }
+        ],
+        "method": "POST",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"title\": \"A reporter should not create this case\",\n  \"severity\": \"LOW\"\n}",
+         "options": {
+          "raw": {
+           "language": "json"
+          }
+         }
+        }
+       },
+       "response": [],
+       "event": [
+        {
+         "listen": "test",
+         "script": {
+          "id": "791f4767-19a8-4d72-8ac2-98a15f6b1845",
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('T11: 403 Forbidden', () => pm.response.to.have.status(403));",
+           "pm.test('Error body has the standard shape', () => {",
+           "  const b = pm.response.json();",
+           "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+           "});"
+          ],
+          "_lastExecutionId": "fd86c081-ae00-4cef-9d9f-fe91eba93484"
+         }
+        }
+       ]
+      },
+      {
+       "id": "1079acaa-8995-4a29-9350-8e2ccf707a8a",
+       "name": "T11d Audit count unchanged (after)",
+       "request": {
+        "description": {
+         "content": "",
+         "type": "text/plain"
+        },
+        "url": {
+         "path": [
+          "audit-logs"
+         ],
+         "host": [
+          "{{baseUrl}}"
+         ],
+         "query": [
+          {
+           "key": "limit",
+           "value": "1"
+          }
+         ],
+         "variable": []
+        },
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{officerToken}}"
+         }
+        ],
+        "method": "GET"
+       },
+       "response": [],
+       "event": [
+        {
+         "listen": "test",
+         "script": {
+          "id": "8860af4b-c030-42e1-ae39-e34fc25d2296",
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('200 OK', () => pm.response.to.have.status(200));",
+           "pm.test('T11: no audit entry was written for the rejected request', () =>",
+           "  pm.expect(pm.response.json().meta.total).to.eql(Number(pm.environment.get('auditCountBefore'))));"
+          ],
+          "_lastExecutionId": "392b179f-d401-4be5-bfe1-56ca1ab7f8b1"
+         }
+        }
+       ]
+      },
+      {
+       "id": "fb7bc72f-998e-406c-ab6e-9c3839a91dbf",
+       "name": "T11e Case count unchanged (after)",
+       "request": {
+        "description": {
+         "content": "",
+         "type": "text/plain"
+        },
+        "url": {
+         "path": [
+          "cases"
+         ],
+         "host": [
+          "{{baseUrl}}"
+         ],
+         "query": [
+          {
+           "key": "limit",
+           "value": "1"
+          }
+         ],
+         "variable": []
+        },
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{officerToken}}"
+         }
+        ],
+        "method": "GET"
+       },
+       "response": [],
+       "event": [
+        {
+         "listen": "test",
+         "script": {
+          "id": "26ccd897-ab6d-4b7d-a1cd-74fa7f1bf43b",
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('T11: no case was created', () =>",
+           "  pm.expect(pm.response.json().meta.total).to.eql(Number(pm.environment.get('caseCountBefore'))));"
+          ],
+          "_lastExecutionId": "8dd0392b-209a-4888-a60b-23c715f8fdad"
+         }
+        }
+       ]
+      }
+     ],
+     "event": []
+    },
+    "cursor": {
+     "ref": "9a8e28de-9854-4e2c-88d0-6e8f9f8edba9",
+     "length": 46,
+     "cycles": 1,
+     "position": 15,
+     "iteration": 0,
+     "scriptId": "6ef67625-0650-4ab3-8e75-51a99e70c7e2"
+    }
+   },
+   {
+    "error": {
+     "type": "Error",
+     "name": "SyntaxError",
+     "message": "Identifier 'CryptoJS' has already been declared",
+     "checksum": "a8bcc25af76b8621feed969fdb86c57c",
+     "id": "c496e2f4-cbc3-485b-bf4a-07560ae488f7",
+     "timestamp": 1797058640380,
+     "stacktrace": []
+    },
+    "at": "prerequest-script",
+    "source": {
+     "id": "05215431-dc4b-445b-b563-dbbbb58bb5a7",
+     "name": "T08b GET /reports with an expired token",
+     "request": {
+      "description": {
+       "content": "",
+       "type": "text/plain"
+      },
+      "url": {
+       "path": [
+        "reports"
+       ],
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "query": [],
+       "variable": []
+      },
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{expiredToken}}"
+       }
+      ],
+      "method": "GET"
+     },
+     "response": [],
+     "event": [
+      {
+       "listen": "prerequest",
+       "script": {
+        "id": "142db2ad-863e-495e-baba-0f4968682795",
+        "type": "text/javascript",
+        "exec": [
+         "// Builds an HS256 JWT that expired an hour ago, signed with ciJwtSecret (the throwaway CI secret).",
+         "const CryptoJS = require('crypto-js');",
+         "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/, '').replace(/\\+/g, '-').replace(/\\//g, '_');",
+         "const enc = (obj) => b64url(CryptoJS.enc.Utf8.parse(JSON.stringify(obj)));",
+         "const now = Math.floor(Date.now() / 1000);",
+         "const header = enc({ alg: 'HS256', typ: 'JWT' });",
+         "const body = enc({ sub: pm.environment.get('reporterId'), role: 'REPORTER', tv: 0, iat: now - 7200, exp: now - 3600 });",
+         "const sig = b64url(CryptoJS.HmacSHA256(header + '.' + body, pm.environment.get('ciJwtSecret') || 'unknown'));",
+         "pm.variables.set('expiredToken', header + '.' + body + '.' + sig);"
+        ],
+        "_lastExecutionId": "62989694-eaa8-4979-8439-a85531396133"
+       }
+      },
+      {
+       "listen": "test",
+       "script": {
+        "id": "f0fca2df-b424-4c8f-b714-9603d70a8b67",
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('T08: 401 for an expired token', () => pm.response.to.have.status(401));",
+         "pm.test('Message mentions expiry (or an invalid signature if ciJwtSecret differs)', () => pm.expect(pm.response.json().message).to.match(/expired|invalid/i));"
+        ],
+        "_lastExecutionId": "1da7b40d-7821-4f0c-99b1-79c9c8b0248b"
+       }
+      }
+     ]
+    },
+    "parent": {
+     "id": "b959d9fa-5de6-4435-9381-ff66da49aaec",
+     "name": "3. Security",
+     "description": {
+      "content": "",
+      "type": "text/plain"
+     },
+     "item": [
+      {
+       "id": "e5140bba-ed6b-4f64-a2e0-ae5b4ff2ee75",
+       "name": "T07 GET /reports with no token",
+       "request": {
+        "description": {
+         "content": "",
+         "type": "text/plain"
+        },
+        "url": {
+         "path": [
+          "reports"
+         ],
+         "host": [
+          "{{baseUrl}}"
+         ],
+         "query": [],
+         "variable": []
+        },
+        "method": "GET"
+       },
+       "response": [],
+       "event": [
+        {
+         "listen": "test",
+         "script": {
+          "id": "d2cc5a40-c17a-42dd-b957-78082454ab49",
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('T07: 401 Unauthorized', () => pm.response.to.have.status(401));",
+           "pm.test('Error body has the standard shape', () => {",
+           "  const b = pm.response.json();",
+           "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+           "});"
+          ],
+          "_lastExecutionId": "d75e5d6f-87c7-4c4e-aaa8-df2fedb98a47"
+         }
+        }
+       ]
+      },
+      {
+       "id": "e0c91d7b-f43b-4c4d-aa03-1b5eb39704b9",
+       "name": "T08a GET /reports with a tampered token",
+       "request": {
+        "description": {
+         "content": "",
+         "type": "text/plain"
+        },
+        "url": {
+         "path": [
+          "reports"
+         ],
+         "host": [
+          "{{baseUrl}}"
+         ],
+         "query": [],
+         "variable": []
+        },
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{tamperedToken}}"
+         }
+        ],
+        "method": "GET"
+       },
+       "response": [],
+       "event": [
+        {
+         "listen": "prerequest",
+         "script": {
+          "id": "6ef67625-0650-4ab3-8e75-51a99e70c7e2",
+          "type": "text/javascript",
+          "exec": [
+           "const atob = require('atob');",
+           "const btoa = require('btoa');",
+           "const t = pm.environment.get('reporterToken') || 'a.b.c';",
+           "const parts = t.split('.');",
+           "const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));",
+           "payload.role = 'OFFICER'; // try to promote ourselves without re-signing",
+           "const forged = btoa(JSON.stringify(payload)).replace(/=+$/, '').replace(/\\+/g, '-').replace(/\\//g, '_');",
+           "pm.variables.set('tamperedToken', [parts[0], forged, parts[2]].join('.'));"
+          ],
+          "_lastExecutionId": "815ecc78-e5eb-4a81-bf34-dd8e4cdc7d0d"
+         }
+        },
+        {
+         "listen": "test",
+         "script": {
+          "id": "de8eb6fb-5f69-4501-9d6e-73cd08a7408a",
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('T08: 401 for a tampered token', () => pm.response.to.have.status(401));",
+           "pm.test('Message says the token is invalid', () => pm.expect(pm.response.json().message).to.match(/invalid/i));"
+          ],
+          "_lastExecutionId": "bc0b8688-19ee-4909-bb5b-64d70597ffaf"
+         }
+        }
+       ]
+      },
+      {
+       "id": "05215431-dc4b-445b-b563-dbbbb58bb5a7",
+       "name": "T08b GET /reports with an expired token",
+       "request": {
+        "description": {
+         "content": "",
+         "type": "text/plain"
+        },
+        "url": {
+         "path": [
+          "reports"
+         ],
+         "host": [
+          "{{baseUrl}}"
+         ],
+         "query": [],
+         "variable": []
+        },
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{expiredToken}}"
+         }
+        ],
+        "method": "GET"
+       },
+       "response": [],
+       "event": [
+        {
+         "listen": "prerequest",
+         "script": {
+          "id": "142db2ad-863e-495e-baba-0f4968682795",
+          "type": "text/javascript",
+          "exec": [
+           "// Builds an HS256 JWT that expired an hour ago, signed with ciJwtSecret (the throwaway CI secret).",
+           "const CryptoJS = require('crypto-js');",
+           "const b64url = (wa) => CryptoJS.enc.Base64.stringify(wa).replace(/=+$/, '').replace(/\\+/g, '-').replace(/\\//g, '_');",
+           "const enc = (obj) => b64url(CryptoJS.enc.Utf8.parse(JSON.stringify(obj)));",
+           "const now = Math.floor(Date.now() / 1000);",
+           "const header = enc({ alg: 'HS256', typ: 'JWT' });",
+           "const body = enc({ sub: pm.environment.get('reporterId'), role: 'REPORTER', tv: 0, iat: now - 7200, exp: now - 3600 });",
+           "const sig = b64url(CryptoJS.HmacSHA256(header + '.' + body, pm.environment.get('ciJwtSecret') || 'unknown'));",
+           "pm.variables.set('expiredToken', header + '.' + body + '.' + sig);"
+          ],
+          "_lastExecutionId": "62989694-eaa8-4979-8439-a85531396133"
+         }
+        },
+        {
+         "listen": "test",
+         "script": {
+          "id": "f0fca2df-b424-4c8f-b714-9603d70a8b67",
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('T08: 401 for an expired token', () => pm.response.to.have.status(401));",
+           "pm.test('Message mentions expiry (or an invalid signature if ciJwtSecret differs)', () => pm.expect(pm.response.json().message).to.match(/expired|invalid/i));"
+          ],
+          "_lastExecutionId": "1da7b40d-7821-4f0c-99b1-79c9c8b0248b"
+         }
+        }
+       ]
+      },
+      {
+       "id": "2f125371-48a7-4c05-83d3-054d9f9660d7",
+       "name": "Find another reporter's report (setup)",
+       "request": {
+        "description": {
+         "content": "",
+         "type": "text/plain"
+        },
+        "url": {
+         "path": [
+          "reports"
+         ],
+         "host": [
+          "{{baseUrl}}"
+         ],
+         "query": [
+          {
+           "key": "limit",
+           "value": "50"
+          },
+          {
+           "key": "sort",
+           "value": "referenceNo"
+          }
+         ],
+         "variable": []
+        },
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{officerToken}}"
+         }
+        ],
+        "method": "GET"
+       },
+       "response": [],
+       "event": [
+        {
+         "listen": "test",
+         "script": {
+          "id": "f267e7f8-8e59-43a3-8ce4-6050e8704a34",
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('200 OK', () => pm.response.to.have.status(200));",
+           "const me = pm.environment.get('reporterId');",
+           "const other = pm.response.json().data.find(r => r.reporter && r.reporter.id !== me);",
+           "pm.test('Found a report owned by someone else', () => pm.expect(other).to.be.an('object'));",
+           "pm.environment.set('otherReportId', other.id);"
+          ],
+          "_lastExecutionId": "6b118efa-37df-40c8-9d50-62e60755dfbd"
+         }
+        }
+       ]
+      },
+      {
+       "id": "b21526cf-9e7d-4b7a-b2d4-7c8903104921",
+       "name": "T09 Reporter requests another reporter's report",
+       "request": {
+        "description": {
+         "content": "",
+         "type": "text/plain"
+        },
+        "url": {
+         "path": [
+          "reports",
+          "{{otherReportId}}"
+         ],
+         "host": [
+          "{{baseUrl}}"
+         ],
+         "query": [],
+         "variable": []
+        },
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{reporterToken}}"
+         }
+        ],
+        "method": "GET"
+       },
+       "response": [],
+       "event": [
+        {
+         "listen": "test",
+         "script": {
+          "id": "a58705e7-c24d-4130-8497-02574e3ac045",
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('T09: 403 Forbidden', () => pm.response.to.have.status(403));",
+           "pm.test('Error body has the standard shape', () => {",
+           "  const b = pm.response.json();",
+           "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+           "});"
+          ],
+          "_lastExecutionId": "20fdbecd-7ca4-4454-ad5f-d4018d736785"
+         }
+        }
+       ]
+      },
+      {
+       "id": "f04d58bd-e306-4165-aeb8-13ead2a47db7",
+       "name": "T10 Reporter requests GET /audit-logs",
+       "request": {
+        "description": {
+         "content": "",
+         "type": "text/plain"
+        },
+        "url": {
+         "path": [
+          "audit-logs"
+         ],
+         "host": [
+          "{{baseUrl}}"
+         ],
+         "query": [],
+         "variable": []
+        },
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{reporterToken}}"
+         }
+        ],
+        "method": "GET"
+       },
+       "response": [],
+       "event": [
+        {
+         "listen": "test",
+         "script": {
+          "id": "2ff02102-a6ad-4cf8-b56d-d200d66a4a16",
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('T10: 403 Forbidden', () => pm.response.to.have.status(403));",
+           "pm.test('Error body has the standard shape', () => {",
+           "  const b = pm.response.json();",
+           "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+           "});"
+          ],
+          "_lastExecutionId": "f3852a60-02bf-452d-ac08-fdd2a0e7f864"
+         }
+        }
+       ]
+      },
+      {
+       "id": "27a42328-f1b1-4432-b983-d03037420f3d",
+       "name": "T11a Officer reads audit count (before)",
+       "request": {
+        "description": {
+         "content": "",
+         "type": "text/plain"
+        },
+        "url": {
+         "path": [
+          "audit-logs"
+         ],
+         "host": [
+          "{{baseUrl}}"
+         ],
+         "query": [
+          {
+           "key": "limit",
+           "value": "1"
+          }
+         ],
+         "variable": []
+        },
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{officerToken}}"
+         }
+        ],
+        "method": "GET"
+       },
+       "response": [],
+       "event": [
+        {
+         "listen": "test",
+         "script": {
+          "id": "46023cf6-d993-4baa-b611-2ef98e563820",
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('200 OK', () => pm.response.to.have.status(200));",
+           "pm.environment.set('auditCountBefore', pm.response.json().meta.total);"
+          ],
+          "_lastExecutionId": "d055fe5e-8f53-44e9-9eb4-5f4dff7705ea"
+         }
+        }
+       ]
+      },
+      {
+       "id": "295e25d7-d740-45b9-881c-b8572e937002",
+       "name": "T11b Officer reads case count (before)",
+       "request": {
+        "description": {
+         "content": "",
+         "type": "text/plain"
+        },
+        "url": {
+         "path": [
+          "cases"
+         ],
+         "host": [
+          "{{baseUrl}}"
+         ],
+         "query": [
+          {
+           "key": "limit",
+           "value": "1"
+          }
+         ],
+         "variable": []
+        },
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{officerToken}}"
+         }
+        ],
+        "method": "GET"
+       },
+       "response": [],
+       "event": [
+        {
+         "listen": "test",
+         "script": {
+          "id": "3da06b5b-328b-48bc-b8d1-d18cb0229af1",
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('200 OK', () => pm.response.to.have.status(200));",
+           "pm.environment.set('caseCountBefore', pm.response.json().meta.total);"
+          ],
+          "_lastExecutionId": "853ed7b3-7be4-46be-9dfc-4a752508111c"
+         }
+        }
+       ]
+      },
+      {
+       "id": "c1d53018-92fc-4687-be9d-d2c55a8d5444",
+       "name": "T11c Reporter POSTs /cases",
+       "request": {
+        "description": {
+         "content": "",
+         "type": "text/plain"
+        },
+        "url": {
+         "path": [
+          "cases"
+         ],
+         "host": [
+          "{{baseUrl}}"
+         ],
+         "query": [],
+         "variable": []
+        },
+        "header": [
+         {
+          "key": "Content-Type",
+          "value": "application/json"
+         },
+         {
+          "key": "Authorization",
+          "value": "Bearer {{reporterToken}}"
+         }
+        ],
+        "method": "POST",
+        "body": {
+         "mode": "raw",
+         "raw": "{\n  \"title\": \"A reporter should not create this case\",\n  \"severity\": \"LOW\"\n}",
+         "options": {
+          "raw": {
+           "language": "json"
+          }
+         }
+        }
+       },
+       "response": [],
+       "event": [
+        {
+         "listen": "test",
+         "script": {
+          "id": "791f4767-19a8-4d72-8ac2-98a15f6b1845",
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('T11: 403 Forbidden', () => pm.response.to.have.status(403));",
+           "pm.test('Error body has the standard shape', () => {",
+           "  const b = pm.response.json();",
+           "  pm.expect(b).to.include.keys('statusCode', 'error', 'message', 'path', 'timestamp');",
+           "});"
+          ],
+          "_lastExecutionId": "fd86c081-ae00-4cef-9d9f-fe91eba93484"
+         }
+        }
+       ]
+      },
+      {
+       "id": "1079acaa-8995-4a29-9350-8e2ccf707a8a",
+       "name": "T11d Audit count unchanged (after)",
+       "request": {
+        "description": {
+         "content": "",
+         "type": "text/plain"
+        },
+        "url": {
+         "path": [
+          "audit-logs"
+         ],
+         "host": [
+          "{{baseUrl}}"
+         ],
+         "query": [
+          {
+           "key": "limit",
+           "value": "1"
+          }
+         ],
+         "variable": []
+        },
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{officerToken}}"
+         }
+        ],
+        "method": "GET"
+       },
+       "response": [],
+       "event": [
+        {
+         "listen": "test",
+         "script": {
+          "id": "8860af4b-c030-42e1-ae39-e34fc25d2296",
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('200 OK', () => pm.response.to.have.status(200));",
+           "pm.test('T11: no audit entry was written for the rejected request', () =>",
+           "  pm.expect(pm.response.json().meta.total).to.eql(Number(pm.environment.get('auditCountBefore'))));"
+          ],
+          "_lastExecutionId": "392b179f-d401-4be5-bfe1-56ca1ab7f8b1"
+         }
+        }
+       ]
+      },
+      {
+       "id": "fb7bc72f-998e-406c-ab6e-9c3839a91dbf",
+       "name": "T11e Case count unchanged (after)",
+       "request": {
+        "description": {
+         "content": "",
+         "type": "text/plain"
+        },
+        "url": {
+         "path": [
+          "cases"
+         ],
+         "host": [
+          "{{baseUrl}}"
+         ],
+         "query": [
+          {
+           "key": "limit",
+           "value": "1"
+          }
+         ],
+         "variable": []
+        },
+        "header": [
+         {
+          "key": "Authorization",
+          "value": "Bearer {{officerToken}}"
+         }
+        ],
+        "method": "GET"
+       },
+       "response": [],
+       "event": [
+        {
+         "listen": "test",
+         "script": {
+          "id": "26ccd897-ab6d-4b7d-a1cd-74fa7f1bf43b",
+          "type": "text/javascript",
+          "exec": [
+           "pm.test('T11: no case was created', () =>",
+           "  pm.expect(pm.response.json().meta.total).to.eql(Number(pm.environment.get('caseCountBefore'))));"
+          ],
+          "_lastExecutionId": "8dd0392b-209a-4888-a60b-23c715f8fdad"
+         }
+        }
+       ]
+      }
+     ],
+     "event": []
+    },
+    "cursor": {
+     "ref": "1b0d0808-aac5-49ac-8524-142ee36b8df6",
+     "length": 46,
+     "cycles": 1,
+     "position": 16,
+     "iteration": 0,
+     "scriptId": "142db2ad-863e-495e-baba-0f4968682795"
+    }
+   }
+  ],
+  "error": null
+ }
+}

@@ -1,0 +1,20 @@
+sequenceDiagram
+    actor R as Reporter
+    participant API as NestJS API
+    participant DB as PostgreSQL
+    actor O as Case officer
+    R->>API: POST /reports (phone + IBAN)
+    API->>API: Validate DTO, normalise indicators
+    API->>DB: BEGIN: report, find-or-create indicators,<br/>join rows, match score, audit CREATE
+    API-->>R: 201 SRD-2026-000123
+    O->>API: GET /reports/:id/matches
+    API->>DB: Reports sharing an indicator (live)
+    API-->>O: score 100, shared indicators
+    O->>API: POST /cases {fromReportId}
+    API->>DB: BEGIN: case, lock report row (FOR UPDATE),<br/>status LINKED, audit entries
+    O->>API: POST /cases/:id/actions ACCOUNT_FREEZE_REQUESTED
+    O->>API: PATCH /cases/:id status ESCALATED
+    R->>API: GET /reports/:id
+    API-->>R: timeline with public actions
+    O->>API: GET /audit-logs
+    API-->>O: every step: actor, action, record, time

@@ -75,7 +75,7 @@ git init
 git add .
 git commit -m "chore: initial project structure"
 git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git
+git remote add origin https://github.com/hassanShahid-0/scam-report-triage-desk.git
 git push -u origin main
 ```
 

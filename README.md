@@ -1,6 +1,6 @@
 # Scam-Report Triage Desk (SRTD)
 
-![CI](https://github.com/YOUR-USERNAME/YOUR-REPO/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/hassanShahid-0/scam-report-triage-desk/actions/workflows/ci.yml/badge.svg)
 
 CS-301L Full Stack Web Development semester project. A web application where **scam victims (Reporters)** file
 structured scam reports and follow their progress, and **Case Officers** triage those reports. The system extracts
